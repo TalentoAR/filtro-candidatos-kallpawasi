@@ -155,7 +155,7 @@ function renderProg(){
       <td><button class="pg-link" data-ficha="${e.candidato_id}">${esc(nombreDe(r))}</button></td><td>${esc(r?.posicion||'')}</td><td>${esc(r?.celular||'')}</td><td>${esc(r?.reclutador||'')}</td>
       <td><select data-campo="asistencia" aria-label="Asistencia">${opt('asistencia',e.asistencia)}</select></td>
       <td><select data-campo="aptitud_cliente" aria-label="Aptitud cliente" class="${e.aptitud_cliente==='Apto'?'ok':e.aptitud_cliente==='No Apto'?'mal':''}">${opt('aptitud_cliente',e.aptitud_cliente)}</select></td>
-      <td><select data-campo="motivo_descarte" aria-label="Motivo de descarte" class="${falta?'falta':''}">${opt('motivo_descarte_cliente',e.motivo_descarte)}</select></td>
+      <td><select data-campo="motivo_descarte" aria-label="Motivo de descarte" class="${falta?'falta':''}">${opt('motivo_descarte',e.motivo_descarte)}</select></td>
       <td><button class="pg-lib" data-liberar="${e.id}" title="Liberar cupo" aria-label="Liberar cupo">✕</button></td></tr>`; }).join('');
 
   cont.innerHTML = `
@@ -297,7 +297,7 @@ async function cambiarResultado(eid, campo, v){
   const e=P.entrevistas.find(x=>x.id===eid); if(!e) return;
   const ch={ [campo]: v };
   if(campo==='asistencia' && v==='No asistió'){
-    const m=(S.opts.motivo_descarte_cliente||[]).find(o=>nrm(o.valor).startsWith('no asistio'));
+    const m=(S.opts.motivo_descarte||[]).find(o=>nrm(o.valor).startsWith('no asistio'));
     if(m && !e.motivo_descarte){ ch.motivo_descarte=m.valor; }
     if(e.aptitud_cliente==='Apto') ch.aptitud_cliente=null;
   }

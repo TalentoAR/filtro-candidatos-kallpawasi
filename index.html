@@ -364,6 +364,7 @@ const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VACIO = '(Vacío)';
 const SOLO_LECTURA = ['entrevista_cliente'];
+const faltaMotivo = r => !r.motivo_descarte && (r.evaluacion_gh==='No Apto' || r.aptitud_cliente==='No Apto' || r.asistencia==='No asistió');
 const S = { perfil:null, perfiles:[], cols:[], opts:{}, rows:[], filtros:{}, orden:null, q:'', sel:new Set(), kpi:null, limite:500, canal:null,
   vista:{ densidad:'normal', visibles:{}, congeladas:[] } };
 
@@ -479,7 +480,7 @@ function render(){
     ['proc','En proceso',cuenta('En Proceso'),'nar',r=>r.evaluacion_gh==='En Proceso'],
     ['noapto','No apto',cuenta('No Apto'),'',r=>r.evaluacion_gh==='No Apto'],
     ['pend','Sin evaluar',S.rows.filter(r=>!r.evaluacion_gh).length,'',r=>!r.evaluacion_gh],
-    ['nomot','No apto sin motivo',S.rows.filter(r=>r.evaluacion_gh==='No Apto'&&!r.motivo_descarte).length,'mag',r=>r.evaluacion_gh==='No Apto'&&!r.motivo_descarte] ];
+    ['nomot','No apto sin motivo',S.rows.filter(faltaMotivo).length,'mag',faltaMotivo] ];
   (S.opts.reclutador||[]).forEach(o=>kpiDefs.push(['r_'+o.valor,o.valor,S.rows.filter(r=>r.reclutador===o.valor).length,'lil',r=>r.reclutador===o.valor]));
   $('#kpis').innerHTML=kpiDefs.map(([id,l,n,cl])=>`<div class="kpi ${cl} ${S.kpi&&S.kpi.id===id?'activo':''}" data-k="${esc(id)}"><b>${n}</b><span>${esc(l)}</span></div>`).join('');
   $('#kpis').querySelectorAll('.kpi').forEach(el=>el.onclick=()=>{ const d=kpiDefs.find(x=>x[0]===el.dataset.k);
@@ -528,10 +529,10 @@ function celda(r,c){
   if(c.tipo==='lista'){
     const ops=(S.opts[c.clave]||[]).map(o=>o.valor); const fuera = v!=='' && !ops.includes(v);
     let extra='';
-    if(c.clave==='motivo_descarte' && r.evaluacion_gh==='No Apto' && !v) extra=' title="Falta motivo de descarte"';
-    const est = c.clave==='evaluacion_gh' && COLOR_EV[v] ? `style="background:${COLOR_EV[v][0]};color:${COLOR_EV[v][1]};font-weight:600"` : '';
+    if(c.clave==='motivo_descarte' && faltaMotivo(r)) extra=' title="Falta motivo de descarte"';
+    const est = (c.clave==='evaluacion_gh'||c.clave==='aptitud_cliente') && COLOR_EV[v] ? `style="background:${COLOR_EV[v][0]};color:${COLOR_EV[v][1]};font-weight:600"` : '';
     return `<td${extra}><select class="inl ${v===''?'vacio':''}" data-id="${r.id}" data-c="${esc(c.clave)}" ${est} aria-label="${esc(c.etiqueta)}">
-      <option value="">${c.clave==='motivo_descarte'&&r.evaluacion_gh==='No Apto'?'⚠ Falta motivo':'—'}</option>
+      <option value="">${c.clave==='motivo_descarte'&&faltaMotivo(r)?'⚠ Falta motivo':'—'}</option>
       ${fuera?`<option selected>${esc(v)}</option>`:''}${ops.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></td>`;
   }
   const t=mostrar(r,c);
@@ -672,7 +673,9 @@ async function guardar(id, cambios){
   // control: si deja de ser No Apto, limpiar motivo
   if('evaluacion_gh' in cambios && cambios.evaluacion_gh!=='No Apto' && r.motivo_descarte){
     if(confirm('El candidato ya no es "No Apto". ¿Borrar el motivo de descarte "'+r.motivo_descarte+'"?')) return guardar(id,{motivo_descarte:null}); }
-  if(cambios.evaluacion_gh==='No Apto' && !r.motivo_descarte) toast('Recuerda registrar el motivo de descarte.');
+  if('aptitud_cliente' in cambios && cambios.aptitud_cliente==='Apto' && r.motivo_descarte && r.evaluacion_gh!=='No Apto'){
+    if(confirm('La entrevista cliente es "Apto". ¿Borrar el motivo de descarte "'+r.motivo_descarte+'"?')) return guardar(id,{motivo_descarte:null}); }
+  if((cambios.evaluacion_gh==='No Apto' || cambios.aptitud_cliente==='No Apto') && !r.motivo_descarte) toast('Recuerda registrar el motivo de descarte.');
   render(); return true;
 }
 
