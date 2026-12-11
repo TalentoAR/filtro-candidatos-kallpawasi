@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filtro de candidatos · Planta Kallpawasi</title>
+<link rel="preload" href="fonts/Museo700.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:Museo;src:url(fonts/Museo300.woff2) format('woff2');font-weight:300}
+@font-face{font-family:Museo;src:url(fonts/Museo700.woff2) format('woff2');font-weight:700}
+@font-face{font-family:Museo;src:url(fonts/Museo900.woff2) format('woff2');font-weight:900}
+@font-face{font-family:Raleway;src:url(fonts/Raleway-Light.woff2) format('woff2');font-weight:300}
+@font-face{font-family:Raleway;src:url(fonts/Raleway-Regular.woff2) format('woff2');font-weight:400}
+@font-face{font-family:Raleway;src:url(fonts/Raleway-SemiBold.woff2) format('woff2');font-weight:600}
+:root{
+  --morado:#822470;--magenta:#BA0C5C;--lila:#975A89;--naranja:#C65644;--rojo:#C51C08;
+  --beige:#EBE6E5;--gris:#534A4B;--berenjena:#540F4A;--blanco:#fff;
+  --linea:#d9d1cf;--suave:#f6f3f2;--ok:#2e7d4f;--warn:#b26a00;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Raleway,system-ui,sans-serif;font-weight:400;color:var(--gris);background:var(--beige);font-size:13px}
+h1,h2,h3,.museo{font-family:Museo,Raleway,sans-serif}
+button,input,select,textarea{font-family:inherit;font-size:13px;color:var(--gris)}
+button{cursor:pointer}
+.btn{border:1px solid var(--morado);background:var(--blanco);color:var(--morado);border-radius:6px;padding:7px 12px;font-weight:600;white-space:nowrap}
+.btn:hover{background:#f4ecf2}
+.btn.primario{background:var(--magenta);border-color:var(--magenta);color:#fff;font-family:Museo,sans-serif;font-weight:700}
+.btn.primario:hover{background:#9e0a4e}
+.btn.peligro{border-color:var(--rojo);color:var(--rojo)}
+.btn.peligro:hover{background:#fbeceb}
+.btn.chico{padding:4px 8px;font-size:12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],select,textarea{border:1px solid var(--linea);border-radius:6px;padding:7px 9px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--lila);outline-offset:0;border-color:var(--lila)}
+.oculto{display:none!important}
+
+/* textura de marca */
+.textura{height:10px;display:flex;transform:skewX(-20deg);overflow:hidden}
+.textura span{flex:1}
+.textura span:nth-child(1){background:var(--morado)}.textura span:nth-child(2){background:var(--lila)}
+.textura span:nth-child(3){background:var(--magenta)}.textura span:nth-child(4){background:var(--naranja)}
+
+/* login */
+#login{min-height:100%;display:flex;align-items:center;justify-content:center;background:var(--berenjena);padding:20px}
+.tarjeta{background:var(--beige);border-radius:12px;width:380px;max-width:100%;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.tarjeta .cuerpo{padding:28px}
+.tarjeta h1{margin:0 0 4px;font-weight:900;color:var(--morado);font-size:24px}
+.tarjeta p.sub{margin:0 0 20px;font-weight:300}
+.campo{margin-bottom:12px}
+.campo label{display:block;font-weight:600;margin-bottom:4px;font-size:12px}
+.enlace{background:none;border:none;color:var(--magenta);text-decoration:underline;padding:0;font-weight:600}
+.msg{font-size:12px;margin-top:10px;min-height:16px}
+.msg.error{color:var(--rojo)} .msg.ok{color:var(--ok)}
+
+/* app */
+#app{display:flex;flex-direction:column;height:100%}
+header.top{background:var(--berenjena);color:var(--beige)}
+header.top .fila{display:flex;align-items:center;gap:14px;padding:12px 18px}
+header.top h1{margin:0;font-weight:900;font-size:20px;color:#fff}
+header.top .sub{font-weight:300;font-size:12px;opacity:.9}
+header.top .esp{flex:1}
+header.top .btn{background:transparent;color:var(--beige);border-color:rgba(235,230,229,.5)}
+header.top .btn:hover{background:rgba(255,255,255,.08)}
+header.top .btn.primario{background:var(--magenta);border-color:var(--magenta);color:#fff}
+.usuario{font-weight:600}
+.menu{position:relative}
+.menu .lista{position:absolute;right:0;top:110%;background:#fff;border:1px solid var(--linea);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.15);min-width:210px;z-index:50;padding:6px}
+.menu .lista button{display:block;width:100%;text-align:left;background:none;border:none;padding:8px 10px;border-radius:6px;color:var(--gris)}
+.menu .lista button:hover{background:var(--suave)}
+
+.kpis{display:flex;gap:8px;padding:12px 18px 0;flex-wrap:wrap}
+.kpi{background:#fff;border-radius:8px;padding:8px 12px;border-left:4px solid var(--morado);min-width:96px;cursor:pointer;user-select:none}
+.kpi b{display:block;font-family:Museo,sans-serif;font-weight:900;font-size:20px;color:var(--morado)}
+.kpi span{font-size:11px}
+.kpi.mag{border-color:var(--magenta)}.kpi.mag b{color:var(--magenta)}
+.kpi.nar{border-color:var(--naranja)}.kpi.nar b{color:var(--naranja)}
+.kpi.lil{border-color:var(--lila)}.kpi.lil b{color:var(--lila)}
+.kpi.activo{outline:2px solid var(--magenta)}
+
+.barra{display:flex;gap:8px;align-items:center;padding:12px 18px;flex-wrap:wrap}
+.barra .buscar{width:280px}
+.barra .sel{display:flex;gap:6px;align-items:center;background:#fff;border:1px solid var(--magenta);border-radius:8px;padding:4px 8px}
+.barra .sel select{width:auto}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--morado);color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;display:flex;gap:6px;align-items:center}
+.chip button{background:none;border:none;color:#fff;padding:0;font-size:13px;line-height:1}
+
+.tabla-wrap{flex:1;overflow:auto;margin:0 18px 0;background:#fff;border-radius:10px 10px 0 0;border:1px solid var(--linea)}
+table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+thead th{position:sticky;top:0;background:var(--morado);color:#fff;font-family:Museo,sans-serif;font-weight:700;font-size:12px;text-align:left;padding:0;z-index:5;border-right:1px solid rgba(255,255,255,.15)}
+thead th .th{display:flex;align-items:center;gap:4px;padding:9px 8px}
+thead th .tit{flex:1;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+thead th .fbtn{background:none;border:none;color:#fff;opacity:.7;padding:2px 4px;border-radius:4px}
+thead th .fbtn.on{opacity:1;background:var(--magenta)}
+thead th.chk,td.chk{width:34px;min-width:34px;text-align:center;position:sticky;left:0;z-index:6}
+thead th.chk{z-index:7}
+td.chk{background:inherit}
+tbody tr{background:#fff}
+tbody tr:nth-child(even){background:var(--suave)}
+tbody tr:hover{background:#f3e8f0}
+tbody tr.sel{background:#f6dbe8}
+tbody tr.flash{animation:flash 1.6s}
+@keyframes flash{from{background:#ffe9a8}to{}}
+td{padding:6px 8px;border-bottom:1px solid #eee;border-right:1px solid #f0ecea;vertical-align:middle;max-width:340px}
+td .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text;min-height:18px}
+td.largo .txt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+td select.inl{border:1px solid transparent;background:transparent;padding:3px 4px;border-radius:4px;width:100%;cursor:pointer}
+td select.inl:hover{border-color:var(--linea);background:#fff}
+td select.inl.vacio{color:#a59a9b;font-style:italic}
+td input.edit,td textarea.edit{width:100%;padding:3px 5px}
+.pill{display:inline-block;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600}
+.alerta{color:var(--warn);font-weight:600}
+td.acciones{white-space:nowrap;position:sticky;right:0;background:inherit}
+td.acciones button{background:none;border:none;color:var(--morado);padding:2px 4px;font-size:14px}
+.pie{display:flex;gap:12px;align-items:center;padding:8px 18px 10px;font-size:12px;background:var(--beige)}
+.pie .esp{flex:1}
+
+/* popover filtro */
+.pop{position:fixed;background:#fff;border:1px solid var(--linea);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.2);width:270px;z-index:100;padding:10px;color:var(--gris)}
+.pop h4{margin:0 0 8px;font-family:Museo,sans-serif;color:var(--morado)}
+.pop .orden{display:flex;gap:6px;margin-bottom:8px}
+.pop .orden .btn{flex:1}
+.pop .vals{max-height:230px;overflow:auto;border:1px solid var(--linea);border-radius:6px;margin:6px 0;padding:4px}
+.pop .vals label{display:flex;gap:6px;align-items:flex-start;padding:3px 4px;border-radius:4px;font-size:12px;cursor:pointer}
+.pop .vals label:hover{background:var(--suave)}
+.pop .vals label small{margin-left:auto;color:#999}
+.pop .pie-pop{display:flex;gap:6px;justify-content:space-between}
+
+/* modal */
+.velo{position:fixed;inset:0;background:rgba(84,15,74,.45);display:flex;align-items:center;justify-content:center;z-index:200;padding:20px}
+.modal{background:#fff;border-radius:12px;width:640px;max-width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.modal.ancho{width:900px}
+.modal header{padding:16px 20px 10px;border-bottom:1px solid var(--linea)}
+.modal header h2{margin:0;font-weight:900;color:var(--morado);font-size:19px}
+.modal .contenido{padding:16px 20px;overflow:auto}
+.modal footer{padding:12px 20px;border-top:1px solid var(--linea);display:flex;gap:8px;justify-content:flex-end;background:var(--suave)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.grid2 .full{grid-column:1/-1}
+.tabs{display:flex;gap:4px;margin-top:10px}
+.tabs button{border:none;background:none;padding:8px 12px;border-bottom:3px solid transparent;font-family:Museo,sans-serif;font-weight:700;color:var(--gris)}
+.tabs button.on{border-color:var(--magenta);color:var(--magenta)}
+.cfg-fila{display:grid;grid-template-columns:28px 1fr 130px 70px 70px 90px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #eee}
+.cfg-fila.cab{font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+.op-fila{display:grid;grid-template-columns:1fr 60px 70px 34px;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid #eee}
+.hist{border-left:3px solid var(--lila);padding:4px 10px;margin:8px 0;font-size:12px}
+.hist .q{font-weight:600}
+.hist .d{color:#777;font-size:11px}
+.codigo{font-family:monospace;font-size:20px;letter-spacing:2px;background:var(--beige);padding:8px 12px;border-radius:6px;display:inline-block;color:var(--berenjena)}
+.equipo-fila{display:grid;grid-template-columns:1fr 1.6fr 110px 140px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eee}
+#toasts{position:fixed;bottom:16px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:300}
+.toast{background:var(--gris);color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:360px;font-size:12px}
+.toast.error{background:var(--rojo)} .toast.ok{background:var(--ok)}
+.vacio-tabla{padding:40px;text-align:center;color:#888}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}.barra .buscar{width:100%}header.top .sub{display:none}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<section id="login" class="oculto">
+  <div class="tarjeta">
+    <div class="textura"><span></span><span></span><span></span><span></span></div>
+    <div class="cuerpo">
+      <div id="form-login">
+        <h1>Filtro de candidatos</h1>
+        <p class="sub">Planta Kallpawasi · Selección</p>
+        <form id="f-login">
+          <div class="campo"><label for="l-email">Correo</label><input id="l-email" type="email" autocomplete="username" required></div>
+          <div class="campo"><label for="l-pass">Contraseña</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
+          <button class="btn primario" style="width:100%" type="submit">Ingresar</button>
+        </form>
+        <div class="msg" id="l-msg"></div>
+        <p style="margin:14px 0 0;font-size:12px">¿Primer ingreso u olvidaste tu contraseña? <button class="enlace" id="ir-activar" type="button">Activa tu cuenta con un código</button></p>
+      </div>
+      <div id="form-activar" class="oculto">
+        <h1>Activar cuenta</h1>
+        <p class="sub">Ingresa el código que te compartió tu equipo y crea tu contraseña.</p>
+        <form id="f-activar">
+          <div class="campo"><label for="a-email">Correo corporativo</label><input id="a-email" type="email" autocomplete="username" required></div>
+          <div class="campo"><label for="a-cod">Código de activación</label><input id="a-cod" type="text" autocomplete="one-time-code" required style="text-transform:uppercase"></div>
+          <div class="campo"><label for="a-pass">Nueva contraseña (mín. 8 caracteres)</label><input id="a-pass" type="password" autocomplete="new-password" minlength="8" required></div>
+          <div class="campo"><label for="a-pass2">Repite la contraseña</label><input id="a-pass2" type="password" autocomplete="new-password" minlength="8" required></div>
+          <button class="btn primario" style="width:100%" type="submit">Activar e ingresar</button>
+        </form>
+        <div class="msg" id="a-msg"></div>
+        <p style="margin:14px 0 0;font-size:12px"><button class="enlace" id="ir-login" type="button">← Volver a ingresar</button></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APP ============ -->
+<section id="app" class="oculto">
+  <header class="top">
+    <div class="fila">
+      <div>
+        <h1>Filtro de candidatos</h1>
+        <div class="sub">Planta Kallpawasi · Selección · <span id="rt-estado">conectando…</span></div>
+      </div>
+      <div class="esp"></div>
+      <button class="btn primario" id="b-nuevo">+ Agregar candidato</button>
+      <button class="btn" id="b-config">⚙ Configurar</button>
+      <div class="menu">
+        <button class="btn" id="b-menu"><span class="usuario" id="u-nombre"></span> ▾</button>
+        <div class="lista oculto" id="menu-lista">
+          <button id="m-equipo">👥 Accesos del equipo</button>
+          <button id="m-sync">🔄 Sincronización Google Sheets</button>
+          <button id="m-export">⬇ Exportar vista a CSV</button>
+          <button id="m-pass">🔑 Cambiar mi contraseña</button>
+          <button id="m-salir">↩ Cerrar sesión</button>
+        </div>
+      </div>
+    </div>
+    <div class="textura"><span></span><span></span><span></span><span></span></div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="barra">
+    <input type="text" class="buscar" id="buscar" placeholder="Buscar en todas las columnas…">
+    <button class="btn chico" id="b-limpiar">Limpiar filtros</button>
+    <div class="chips" id="chips"></div>
+    <div style="flex:1"></div>
+    <div class="sel oculto" id="acc-sel">
+      <b id="n-sel">0</b>&nbsp;seleccionados ·
+      <select id="sel-reclutador"></select>
+      <button class="btn chico" id="b-asignar">Asignar</button>
+      <button class="btn chico" id="b-repartir" title="Reparte los seleccionados en partes iguales entre los reclutadores">Repartir equitativamente</button>
+      <button class="btn chico peligro" id="b-eliminar-sel">Eliminar</button>
+    </div>
+  </div>
+
+  <div class="tabla-wrap" id="tabla-wrap">
+    <table><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+  </div>
+  <div class="pie">
+    <span id="conteo"></span>
+    <div class="esp"></div>
+    <span>Doble clic en una celda de texto para editarla · Enter guarda · Esc cancela</span>
+  </div>
+</section>
+
+<div id="toasts"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+"use strict";
+const SUPABASE_URL = 'https://dkllnvokzissuteazlzr.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_WVm8K8I6kfFf-Z9DmmVTJQ_TVaL2cLd';
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true } });
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const VACIO = '(Vacío)';
+const S = { perfil:null, perfiles:[], cols:[], opts:{}, rows:[], filtros:{}, orden:null, q:'', sel:new Set(), kpi:null, limite:500, canal:null };
+
+function toast(msg, tipo='') { const t=document.createElement('div'); t.className='toast '+tipo; t.textContent=msg; $('#toasts').appendChild(t); setTimeout(()=>t.remove(), tipo==='error'?7000:3800); }
+function errMsg(e){ const m=(e&&(e.message||e.error_description||e.msg))||String(e);
+  if(/candidatos_doc_uq|duplicate key/.test(m)) return 'Ya existe un candidato con ese DNI / C.E.';
+  return m; }
+
+/* ============ AUTH ============ */
+function verLogin(activar=false){ $('#app').classList.add('oculto'); $('#login').classList.remove('oculto');
+  $('#form-login').classList.toggle('oculto',activar); $('#form-activar').classList.toggle('oculto',!activar); }
+$('#ir-activar').onclick=()=>{ verLogin(true); $('#a-email').value=$('#l-email').value; };
+$('#ir-login').onclick=()=>verLogin(false);
+
+$('#f-login').onsubmit=async ev=>{ ev.preventDefault(); const m=$('#l-msg'); m.className='msg'; m.textContent='Ingresando…';
+  const { error } = await sb.auth.signInWithPassword({ email:$('#l-email').value.trim().toLowerCase(), password:$('#l-pass').value });
+  if(error){ m.className='msg error'; m.textContent = /Invalid login/i.test(error.message)?'Correo o contraseña incorrectos.':error.message; return; }
+  m.textContent=''; iniciar(); };
+
+$('#f-activar').onsubmit=async ev=>{ ev.preventDefault(); const m=$('#a-msg'); m.className='msg';
+  const email=$('#a-email').value.trim().toLowerCase(), p1=$('#a-pass').value, p2=$('#a-pass2').value;
+  if(p1!==p2){ m.className='msg error'; m.textContent='Las contraseñas no coinciden.'; return; }
+  m.textContent='Activando…';
+  const { data, error } = await sb.rpc('activar_cuenta',{ p_email:email, p_codigo:$('#a-cod').value.trim().toUpperCase(), p_password:p1 });
+  if(error){ m.className='msg error'; m.textContent=error.message; return; }
+  if(data!=='OK'){ m.className='msg error'; m.textContent='Código incorrecto. Revisa el código o pide uno nuevo.'; return; }
+  const r = await sb.auth.signInWithPassword({ email, password:p1 });
+  if(r.error){ m.className='msg error'; m.textContent=r.error.message; return; }
+  $('#f-activar').reset(); iniciar(); };
+
+/* ============ CARGA ============ */
+async function cargarConfig(){
+  const [c,o,p] = await Promise.all([
+    sb.from('columnas').select('*').order('orden'),
+    sb.from('opciones').select('*').order('orden'),
+    sb.from('perfiles').select('id,nombre,email,user_id,activo,codigo_vigente').order('nombre') ]);
+  if(c.error) throw c.error; if(o.error) throw o.error;
+  S.cols=c.data; S.opts={}; o.data.forEach(x=>(S.opts[x.columna] ||= []).push(x));
+  S.perfiles=p.data||[];
+}
+async function cargarFilas(){
+  let todos=[], desde=0; const paso=1000;
+  for(;;){ const { data, error } = await sb.from('candidatos').select('*').order('id').range(desde, desde+paso-1);
+    if(error) throw error; todos=todos.concat(data); if(data.length<paso) break; desde+=paso; }
+  S.rows=todos;
+}
+async function iniciar(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if(!session){ verLogin(false); return; }
+  const { data:perf } = await sb.from('perfiles').select('id,nombre,email,user_id,activo').eq('user_id', session.user.id).maybeSingle();
+  if(!perf){ await sb.auth.signOut(); verLogin(false); $('#l-msg').className='msg error'; $('#l-msg').textContent='Tu usuario no está habilitado en esta aplicación.'; return; }
+  S.perfil=perf; $('#u-nombre').textContent=perf.nombre;
+  $('#login').classList.add('oculto'); $('#app').classList.remove('oculto');
+  try { await cargarConfig(); await cargarFilas(); } catch(e){ toast('Error al cargar: '+errMsg(e),'error'); }
+  render(); suscribir();
+}
+
+/* ============ TIEMPO REAL ============ */
+function suscribir(){
+  if(S.canal) sb.removeChannel(S.canal);
+  S.canal = sb.channel('cambios')
+    .on('postgres_changes',{event:'*',schema:'public',table:'candidatos'},p=>{
+      if(p.eventType==='DELETE'){ S.rows=S.rows.filter(r=>r.id!==p.old.id); S.sel.delete(p.old.id); }
+      else { const i=S.rows.findIndex(r=>r.id===p.new.id);
+        if(i>=0) S.rows[i]=p.new; else S.rows.push(p.new);
+        if(p.new.updated_by && p.new.updated_by!==S.perfil.nombre){ S.flash=p.new.id;
+          if(p.eventType==='INSERT' && p.new.updated_by==='Google Sheets') toast('Nuevo postulante desde Google Sheets: '+(p.new.nombre||'')); } }
+      programarRender();
+    })
+    .on('postgres_changes',{event:'*',schema:'public',table:'columnas'},()=>recargarConfig())
+    .on('postgres_changes',{event:'*',schema:'public',table:'opciones'},()=>recargarConfig())
+    .subscribe(st=>{ $('#rt-estado').textContent = st==='SUBSCRIBED' ? '● en vivo' : st==='CHANNEL_ERROR'||st==='TIMED_OUT' ? '○ sin conexión en vivo' : 'conectando…'; });
+}
+let tRender=null; function programarRender(){ clearTimeout(tRender); tRender=setTimeout(render,120); }
+let tCfg=null; function recargarConfig(){ clearTimeout(tCfg); tCfg=setTimeout(async()=>{ await cargarConfig(); render(); },250); }
+
+/* ============ VALORES ============ */
+const visibles=()=>S.cols.filter(c=>c.visible);
+const colDe=k=>S.cols.find(c=>c.clave===k);
+function val(r,c){ const v = c.sistema ? r[c.clave] : (r.extra||{})[c.clave]; return v ?? ''; }
+function mostrar(r,c){ let v=val(r,c); if(v && c.tipo==='fecha'){ const d=new Date(v); if(!isNaN(d)) v=d.toLocaleString('es-PE',{dateStyle:'short',timeStyle:c.clave==='fecha_postulacion'?'short':undefined}); } return String(v); }
+function claveFiltro(r,c){ const v=mostrar(r,c).trim(); return v===''?VACIO:v; }
+const cmp = (a,b) => { if(a===''&&b!=='') return 1; if(b===''&&a!=='') return -1; return String(a).localeCompare(String(b),'es',{numeric:true,sensitivity:'base'}); };
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+function filtradas(){
+  let rs=S.rows;
+  const q=norm(S.q.trim());
+  if(q) rs=rs.filter(r=>S.cols.some(c=>norm(mostrar(r,c)).includes(q)));
+  for(const [k,f] of Object.entries(S.filtros)){ const c=colDe(k); if(!c) continue;
+    if(f.texto){ const t=norm(f.texto); rs=rs.filter(r=>norm(mostrar(r,c)).includes(t)); }
+    if(f.vals){ rs=rs.filter(r=>f.vals.has(claveFiltro(r,c))); } }
+  if(S.kpi) rs=rs.filter(S.kpi.fn);
+  if(S.orden){ const c=colDe(S.orden.clave); if(c){ const d=S.orden.dir==='asc'?1:-1;
+    rs=[...rs].sort((a,b)=>{ const va = c.tipo==='fecha' ? (val(a,c)||'') : mostrar(a,c), vb = c.tipo==='fecha' ? (val(b,c)||'') : mostrar(b,c); return cmp(va,vb)*d; }); } }
+  return rs;
+}
+
+/* ============ RENDER ============ */
+const COLOR_EV = { 'Apto':['#e3f1e8','#2e7d4f'], 'No Apto':['#fbe4e2','#C51C08'], 'En Proceso':['#fff1dc','#b26a00'] };
+function render(){
+  const cols=visibles(), rs=filtradas();
+  // kpis
+  const tot=S.rows.length, sinR=S.rows.filter(r=>!r.reclutador).length;
+  const cuenta=v=>S.rows.filter(r=>r.evaluacion_gh===v).length;
+  const kpiDefs=[
+    ['tot','Total en base',tot,'',null],
+    ['sin','Sin reclutador',sinR,'mag',r=>!r.reclutador],
+    ['apto','Apto',cuenta('Apto'),'lil',r=>r.evaluacion_gh==='Apto'],
+    ['proc','En proceso',cuenta('En Proceso'),'nar',r=>r.evaluacion_gh==='En Proceso'],
+    ['noapto','No apto',cuenta('No Apto'),'',r=>r.evaluacion_gh==='No Apto'],
+    ['pend','Sin evaluar',S.rows.filter(r=>!r.evaluacion_gh).length,'',r=>!r.evaluacion_gh],
+    ['nomot','No apto sin motivo',S.rows.filter(r=>r.evaluacion_gh==='No Apto'&&!r.motivo_descarte).length,'mag',r=>r.evaluacion_gh==='No Apto'&&!r.motivo_descarte] ];
+  (S.opts.reclutador||[]).forEach(o=>kpiDefs.push(['r_'+o.valor,o.valor,S.rows.filter(r=>r.reclutador===o.valor).length,'lil',r=>r.reclutador===o.valor]));
+  $('#kpis').innerHTML=kpiDefs.map(([id,l,n,cl])=>`<div class="kpi ${cl} ${S.kpi&&S.kpi.id===id?'activo':''}" data-k="${esc(id)}"><b>${n}</b><span>${esc(l)}</span></div>`).join('');
+  $('#kpis').querySelectorAll('.kpi').forEach(el=>el.onclick=()=>{ const d=kpiDefs.find(x=>x[0]===el.dataset.k);
+    S.kpi = (!d[4] || (S.kpi&&S.kpi.id===d[0])) ? null : {id:d[0],label:d[1],fn:d[4]}; render(); });
+
+  // cabecera
+  const todosSel = rs.length>0 && rs.every(r=>S.sel.has(r.id));
+  $('#thead').innerHTML='<tr><th class="chk"><input type="checkbox" id="chk-all" '+(todosSel?'checked':'')+' aria-label="Seleccionar todo"></th>'+
+    cols.map(c=>{ const o=S.orden&&S.orden.clave===c.clave?(S.orden.dir==='asc'?' ▲':' ▼'):''; const on=S.filtros[c.clave]?'on':'';
+      return `<th style="min-width:${c.ancho}px;max-width:${Math.max(c.ancho,340)}px"><div class="th"><span class="tit" data-ord="${esc(c.clave)}" title="Ordenar">${esc(c.etiqueta)}${o}</span><button class="fbtn ${on}" data-f="${esc(c.clave)}" title="Filtrar y ordenar">▾</button></div></th>`; }).join('')+
+    '<th style="min-width:70px"><div class="th">Acciones</div></th></tr>';
+  $('#chk-all').onchange=e=>{ rs.forEach(r=>e.target.checked?S.sel.add(r.id):S.sel.delete(r.id)); render(); };
+  $('#thead').querySelectorAll('[data-ord]').forEach(el=>el.onclick=()=>{ const k=el.dataset.ord;
+    S.orden = !S.orden||S.orden.clave!==k ? {clave:k,dir:'asc'} : S.orden.dir==='asc' ? {clave:k,dir:'desc'} : null; render(); });
+  $('#thead').querySelectorAll('[data-f]').forEach(el=>el.onclick=e=>{ e.stopPropagation(); abrirFiltro(el.dataset.f, el); });
+
+  // cuerpo
+  const vista=rs.slice(0,S.limite);
+  if(!vista.length){ $('#tbody').innerHTML=`<tr><td colspan="${cols.length+2}" class="vacio-tabla">No hay candidatos con estos filtros.</td></tr>`; }
+  else $('#tbody').innerHTML=vista.map(r=>{
+    return `<tr data-id="${r.id}" class="${S.sel.has(r.id)?'sel':''} ${S.flash===r.id?'flash':''}"><td class="chk"><input type="checkbox" data-chk="${r.id}" ${S.sel.has(r.id)?'checked':''} aria-label="Seleccionar"></td>`+
+      cols.map(c=>celda(r,c)).join('')+
+      `<td class="acciones"><button data-ver="${r.id}" title="Ver / editar ficha">✎</button><button data-del="${r.id}" title="Eliminar">🗑</button></td></tr>`;
+  }).join('') + (rs.length>S.limite?`<tr><td colspan="${cols.length+2}" style="text-align:center;padding:12px"><button class="btn chico" id="b-mas">Mostrar ${Math.min(500,rs.length-S.limite)} más (${rs.length-S.limite} restantes)</button></td></tr>`:'');
+  S.flash=null;
+  const bm=$('#b-mas'); if(bm) bm.onclick=()=>{ S.limite+=500; render(); };
+
+  $('#conteo').textContent=`Mostrando ${Math.min(rs.length,S.limite)} de ${rs.length} filtrados · ${S.rows.length} en total`;
+  // chips
+  const chips=[]; if(S.kpi) chips.push(['kpi','Indicador: '+S.kpi.label]);
+  for(const [k,f] of Object.entries(S.filtros)){ const c=colDe(k); if(!c) continue;
+    const partes=[]; if(f.texto) partes.push('contiene "'+f.texto+'"'); if(f.vals) partes.push(f.vals.size===1?[...f.vals][0]:f.vals.size+' valores');
+    chips.push([k,c.etiqueta+': '+partes.join(' y ')]); }
+  $('#chips').innerHTML=chips.map(([k,l])=>`<span class="chip">${esc(l)}<button data-quitar="${esc(k)}" aria-label="Quitar filtro">×</button></span>`).join('');
+  $('#chips').querySelectorAll('[data-quitar]').forEach(b=>b.onclick=()=>{ if(b.dataset.quitar==='kpi') S.kpi=null; else delete S.filtros[b.dataset.quitar]; render(); });
+  // selección
+  const n=[...S.sel].filter(id=>S.rows.some(r=>r.id===id)).length;
+  $('#acc-sel').classList.toggle('oculto',n===0); $('#n-sel').textContent=n;
+  $('#sel-reclutador').innerHTML='<option value="">— Quitar reclutador —</option>'+(S.opts.reclutador||[]).map(o=>`<option>${esc(o.valor)}</option>`).join('');
+}
+
+function celda(r,c){
+  const v=val(r,c);
+  if(c.tipo==='lista'){
+    const ops=(S.opts[c.clave]||[]).map(o=>o.valor); const fuera = v!=='' && !ops.includes(v);
+    let extra='';
+    if(c.clave==='motivo_descarte' && r.evaluacion_gh==='No Apto' && !v) extra=' title="Falta motivo de descarte"';
+    const est = c.clave==='evaluacion_gh' && COLOR_EV[v] ? `style="background:${COLOR_EV[v][0]};color:${COLOR_EV[v][1]};font-weight:600"` : '';
+    return `<td${extra}><select class="inl ${v===''?'vacio':''}" data-id="${r.id}" data-c="${esc(c.clave)}" ${est} aria-label="${esc(c.etiqueta)}">
+      <option value="">${c.clave==='motivo_descarte'&&r.evaluacion_gh==='No Apto'?'⚠ Falta motivo':'—'}</option>
+      ${fuera?`<option selected>${esc(v)}</option>`:''}${ops.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></td>`;
+  }
+  const t=mostrar(r,c);
+  return `<td class="${c.tipo==='texto_largo'?'largo':''}"><div class="txt" data-id="${r.id}" data-c="${esc(c.clave)}" title="${esc(t)}">${esc(t)}</div></td>`;
+}
+
+/* ============ EDICIÓN ============ */
+function parche(r,c,v){ v = (v===''||v==null)?null:v;
+  if(c.tipo==='numero' && v!==null){ const n=Number(String(v).replace(',','.')); if(isNaN(n)) throw new Error('"'+c.etiqueta+'" debe ser un número'); }
+  if(c.sistema) return {[c.clave]:v};
+  const ex={...(r.extra||{})}; if(v===null) delete ex[c.clave]; else ex[c.clave]=v; return {extra:ex}; }
+
+async function guardar(id, cambios){
+  const r=S.rows.find(x=>x.id===id); if(!r) return false;
+  if(cambios.correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(cambios.correo)){ toast('Correo con formato inválido','error'); return false; }
+  const { data, error } = await sb.from('candidatos').update(cambios).eq('id',id).eq('updated_at',r.updated_at).select();
+  if(error){ toast(errMsg(error),'error'); render(); return false; }
+  if(!data.length){ // conflicto de edición concurrente
+    const { data:act } = await sb.from('candidatos').select('*').eq('id',id).maybeSingle();
+    if(act){ Object.assign(r,act); toast(`${act.updated_by||'Otro usuario'} modificó este candidato hace un momento. Se recargó; revisa y vuelve a intentar.`,'error'); }
+    else { S.rows=S.rows.filter(x=>x.id!==id); toast('Este candidato fue eliminado por otro usuario.','error'); }
+    render(); return false; }
+  Object.assign(r,data[0]);
+  // control: si deja de ser No Apto, limpiar motivo
+  if('evaluacion_gh' in cambios && cambios.evaluacion_gh!=='No Apto' && r.motivo_descarte){
+    if(confirm('El candidato ya no es "No Apto". ¿Borrar el motivo de descarte "'+r.motivo_descarte+'"?')) return guardar(id,{motivo_descarte:null}); }
+  if(cambios.evaluacion_gh==='No Apto' && !r.motivo_descarte) toast('Recuerda registrar el motivo de descarte.');
+  render(); return true;
+}
+
+$('#tbody').addEventListener('change', async e=>{
+  const t=e.target;
+  if(t.matches('[data-chk]')){ const id=+t.dataset.chk; t.checked?S.sel.add(id):S.sel.delete(id); render(); return; }
+  if(t.matches('select.inl')){ const id=+t.dataset.id, c=colDe(t.dataset.c), r=S.rows.find(x=>x.id===id);
+    try{ await guardar(id, parche(r,c,t.value)); }catch(err){ toast(err.message,'error'); } }
+});
+$('#tbody').addEventListener('dblclick', e=>{
+  const d=e.target.closest('.txt'); if(!d) return;
+  const id=+d.dataset.id, c=colDe(d.dataset.c), r=S.rows.find(x=>x.id===id); const td=d.parentElement;
+  const largo=c.tipo==='texto_largo'; const orig=String(val(r,c));
+  const inp=document.createElement(largo?'textarea':'input'); inp.className='edit';
+  if(!largo) inp.type = c.tipo==='numero'?'number':c.tipo==='fecha'?'date':'text';
+  inp.value = c.tipo==='fecha' && orig ? orig.slice(0,10) : orig; if(largo) inp.rows=3;
+  td.innerHTML=''; td.appendChild(inp); inp.focus();
+  let hecho=false;
+  const fin=async ok=>{ if(hecho) return; hecho=true;
+    if(ok && inp.value!==(c.tipo==='fecha'&&orig?orig.slice(0,10):orig)){ try{ await guardar(id, parche(r,c,inp.value.trim())); }catch(err){ toast(err.message,'error'); render(); } }
+    else render(); };
+  inp.onkeydown=ev=>{ if(ev.key==='Escape'){ ev.preventDefault(); fin(false); } if(ev.key==='Enter' && (!largo || ev.ctrlKey)){ ev.preventDefault(); fin(true); } };
+  inp.onblur=()=>fin(true);
+});
+$('#tbody').addEventListener('click', e=>{
+  const v=e.target.closest('[data-ver]'); if(v){ abrirFicha(+v.dataset.ver); return; }
+  const d=e.target.closest('[data-del]'); if(d){ eliminar([+d.dataset.del]); }
+});
+
+async function eliminar(ids){
+  const rs=S.rows.filter(r=>ids.includes(r.id)); if(!rs.length) return;
+  const nombres=rs.slice(0,5).map(r=>`• ${[r.nombre,r.apellido_paterno].filter(Boolean).join(' ')||'(sin nombre)'} — DNI ${r.dni||'-'}`).join('\n');
+  if(!confirm(`¿Eliminar ${rs.length} candidato(s) de la base?\n\n${nombres}${rs.length>5?'\n…':''}\n\nQuedará registro en el historial, pero no aparecerán más en la tabla.`)) return;
+  if(rs.length>=20 && prompt(`Vas a eliminar ${rs.length} candidatos. Escribe ELIMINAR para confirmar.`)!=='ELIMINAR') return;
+  const { error } = await sb.from('candidatos').delete().in('id',ids);
+  if(error){ toast(errMsg(error),'error'); return; }
+  S.rows=S.rows.filter(r=>!ids.includes(r.id)); ids.forEach(i=>S.sel.delete(i)); toast(`${rs.length} candidato(s) eliminado(s)`,'ok'); render();
+}
+
+/* acciones masivas */
+$('#b-asignar').onclick=async()=>{ const ids=[...S.sel], v=$('#sel-reclutador').value||null;
+  if(!confirm(`¿${v?'Asignar a '+v:'Quitar el reclutador de'} ${ids.length} candidato(s)?`)) return;
+  const { error } = await sb.from('candidatos').update({reclutador:v}).in('id',ids);
+  if(error){ toast(errMsg(error),'error'); return; }
+  S.rows.forEach(r=>{ if(S.sel.has(r.id)) r.reclutador=v; }); S.sel.clear(); toast('Asignación actualizada','ok'); await cargarFilas(); render(); };
+$('#b-repartir').onclick=async()=>{ const recs=(S.opts.reclutador||[]).map(o=>o.valor); const ids=filtradas().filter(r=>S.sel.has(r.id)).map(r=>r.id);
+  if(!recs.length) return;
+  const elegidos=prompt(`Reparto equitativo de ${ids.length} candidato(s).\nReclutadores (separados por coma):`, recs.join(', ')); if(!elegidos) return;
+  const lista=elegidos.split(',').map(s=>s.trim()).filter(s=>recs.includes(s)); if(!lista.length){ toast('Ningún reclutador válido','error'); return; }
+  const grupos={}; ids.forEach((id,i)=>(grupos[lista[i%lista.length]] ||= []).push(id));
+  for(const [rec,g] of Object.entries(grupos)){ const { error } = await sb.from('candidatos').update({reclutador:rec}).in('id',g); if(error){ toast(errMsg(error),'error'); return; } }
+  S.sel.clear(); await cargarFilas(); render(); toast('Reparto: '+Object.entries(grupos).map(([k,g])=>k+' '+g.length).join(' · '),'ok'); };
+$('#b-eliminar-sel').onclick=()=>eliminar([...S.sel]);
+
+/* búsqueda y filtros */
+let tq=null; $('#buscar').oninput=e=>{ clearTimeout(tq); tq=setTimeout(()=>{ S.q=e.target.value; S.limite=500; render(); },180); };
+$('#b-limpiar').onclick=()=>{ S.filtros={}; S.kpi=null; S.q=''; $('#buscar').value=''; S.orden=null; render(); };
+
+let popAbierto=null;
+function cerrarPop(){ if(popAbierto){ popAbierto.remove(); popAbierto=null; } }
+document.addEventListener('click', e=>{ if(popAbierto && !popAbierto.contains(e.target)) cerrarPop(); if(!e.target.closest('.menu')) $('#menu-lista').classList.add('oculto'); });
+function abrirFiltro(k, ancla){
+  cerrarPop(); const c=colDe(k); const f=S.filtros[k]||{};
+  // valores distintos considerando los demás filtros
+  const otros={...S.filtros}; delete otros[k]; const guard=S.filtros; S.filtros=otros; const base=filtradas(); S.filtros=guard;
+  const cuenta=new Map(); base.forEach(r=>{ const v=claveFiltro(r,c); cuenta.set(v,(cuenta.get(v)||0)+1); });
+  if(c.tipo==='lista') (S.opts[k]||[]).forEach(o=>{ if(!cuenta.has(o.valor)) cuenta.set(o.valor,0); });
+  if(f.vals) f.vals.forEach(v=>{ if(!cuenta.has(v)) cuenta.set(v,0); });
+  const vals=[...cuenta.keys()].sort((a,b)=>a===VACIO?-1:b===VACIO?1:cmp(a,b));
+  const p=document.createElement('div'); p.className='pop';
+  p.innerHTML=`<h4>${esc(c.etiqueta)}</h4>
+    <div class="orden"><button class="btn chico" data-o="asc">Orden A→Z</button><button class="btn chico" data-o="desc">Orden Z→A</button></div>
+    <input type="text" id="p-txt" placeholder="Contiene…" value="${esc(f.texto||'')}">
+    <div class="vals"><label><input type="checkbox" id="p-todos"> <b>(Seleccionar todo)</b></label>
+      ${vals.slice(0,400).map(v=>`<label><input type="checkbox" value="${esc(v)}" ${!f.vals||f.vals.has(v)?'checked':''}> <span>${esc(v.length>60?v.slice(0,60)+'…':v)}</span><small>${cuenta.get(v)}</small></label>`).join('')}
+      ${vals.length>400?`<div style="padding:4px;font-size:11px;color:#888">+${vals.length-400} valores; usa "Contiene…"</div>`:''}</div>
+    <div class="pie-pop"><button class="btn chico" id="p-limpiar">Quitar filtro</button><button class="btn chico primario" id="p-ok">Aplicar</button></div>`;
+  document.body.appendChild(p); popAbierto=p;
+  const rc=ancla.getBoundingClientRect(); p.style.top=Math.min(rc.bottom+4, innerHeight-p.offsetHeight-8)+'px'; p.style.left=Math.max(8,Math.min(rc.right-270, innerWidth-280))+'px';
+  const cbs=[...p.querySelectorAll('.vals input[value]')]; const todos=p.querySelector('#p-todos');
+  const sync=()=>{ const vis=cbs.filter(cb=>cb.parentElement.style.display!=='none'); todos.checked=vis.length>0&&vis.every(cb=>cb.checked); }; sync();
+  todos.onchange=()=>{ cbs.forEach(cb=>{ if(cb.parentElement.style.display!=='none') cb.checked=todos.checked; }); };
+  cbs.forEach(cb=>cb.onchange=sync);
+  p.querySelector('#p-txt').oninput=e=>{ const t=norm(e.target.value); cbs.forEach(cb=>cb.parentElement.style.display=norm(cb.value).includes(t)?'':'none'); sync(); };
+  p.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ S.orden={clave:k,dir:b.dataset.o}; cerrarPop(); render(); });
+  p.querySelector('#p-limpiar').onclick=()=>{ delete S.filtros[k]; cerrarPop(); render(); };
+  p.querySelector('#p-ok').onclick=()=>{ const txt=p.querySelector('#p-txt').value.trim(); const marcados=new Set(cbs.filter(cb=>cb.checked).map(cb=>cb.value));
+    const nf={}; if(marcados.size<cbs.length) nf.vals=marcados; if(txt && !nf.vals) nf.texto=txt;
+    if(txt && nf.vals){ /* si filtró la lista con el texto, usar solo los marcados visibles */ nf.vals=new Set(cbs.filter(cb=>cb.checked&&cb.parentElement.style.display!=='none').map(cb=>cb.value)); }
+    if(nf.vals||nf.texto) S.filtros[k]=nf; else delete S.filtros[k]; S.limite=500; cerrarPop(); render(); };
+  p.querySelector('#p-txt').onkeydown=e=>{ if(e.key==='Enter') p.querySelector('#p-ok').click(); };
+}
+
+/* ============ MODALES ============ */
+function modal(titulo, html, botones=[], clase=''){
+  const v=document.createElement('div'); v.className='velo';
+  v.innerHTML=`<div class="modal ${clase}" role="dialog" aria-modal="true"><header><h2>${esc(titulo)}</h2></header><div class="contenido">${html}</div><footer></footer></div>`;
+  const ft=v.querySelector('footer');
+  botones.forEach(([txt,cl,fn])=>{ const b=document.createElement('button'); b.className='btn '+(cl||''); b.textContent=txt; b.onclick=async()=>{ b.disabled=true; try{ if(await fn(v)!==false) v.remove(); } finally{ b.disabled=false; } }; ft.appendChild(b); });
+  if(!botones.length){ const b=document.createElement('button'); b.className='btn'; b.textContent='Cerrar'; b.onclick=()=>v.remove(); ft.appendChild(b); }
+  v.addEventListener('mousedown',e=>{ if(e.target===v) v.remove(); });
+  document.body.appendChild(v);
+  const f=v.querySelector('input,select,textarea,button'); if(f) setTimeout(()=>f.focus(),30);
+  return v;
+}
+function campoHTML(c, v){
+  const id='f_'+c.clave, l=`<label for="${id}">${esc(c.etiqueta)}</label>`;
+  if(c.tipo==='lista'){ const ops=(S.opts[c.clave]||[]).map(o=>o.valor); const fuera=v&&!ops.includes(v);
+    return `<div class="campo">${l}<select id="${id}" data-c="${esc(c.clave)}"><option value="">—</option>${fuera?`<option selected>${esc(v)}</option>`:''}${ops.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`; }
+  if(c.tipo==='texto_largo') return `<div class="campo full">${l}<textarea id="${id}" data-c="${esc(c.clave)}" rows="3">${esc(v)}</textarea></div>`;
+  const tp=c.tipo==='numero'?'number':c.tipo==='fecha'?'date':c.clave==='correo'?'email':'text';
+  return `<div class="campo">${l}<input id="${id}" type="${tp}" data-c="${esc(c.clave)}" value="${esc(c.tipo==='fecha'&&v?String(v).slice(0,10):v)}"></div>`;
+}
+function leerForm(v, r){
+  const ch={}; const ex={...(r?.extra||{})}; let hayEx=false;
+  v.querySelectorAll('[data-c]').forEach(el=>{ const c=colDe(el.dataset.c); if(!c) return; let x=el.value.trim(); x=x===''?null:x;
+    if(c.tipo==='numero'&&x!==null&&isNaN(Number(x))) throw new Error('"'+c.etiqueta+'" debe ser un número');
+    const antes = r ? (c.sistema ? r[c.clave] : (r.extra||{})[c.clave]) ?? null : null;
+    const antesCmp = c.tipo==='fecha'&&antes ? String(antes).slice(0,10) : antes;
+    if(r && String(antesCmp??'')===String(x??'')) return;
+    if(c.sistema) ch[c.clave]=x; else { hayEx=true; if(x===null) delete ex[c.clave]; else ex[c.clave]=x; } });
+  if(hayEx) ch.extra=ex; return ch;
+}
+function validarAlta(ch){
+  if(!ch.dni && !ch.celular && !ch.correo) throw new Error('Ingresa al menos DNI / C.E., celular o correo.');
+  if(!ch.nombre) throw new Error('El nombre es obligatorio.');
+  if(ch.dni && !/^[0-9]{8}$|^[A-Za-z0-9]{8,12}$/.test(ch.dni.replace(/\s/g,''))) throw new Error('DNI debe tener 8 dígitos (o C.E. de 8 a 12 caracteres).');
+  if(ch.correo && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(ch.correo)) throw new Error('Correo con formato inválido.');
+  if(ch.celular && ch.celular.replace(/\D/g,'').length<9) throw new Error('El celular debe tener 9 dígitos.');
+}
+function duplicado(ch, exceptoId){
+  const nd=s=>s?String(s).replace(/[\s.\-]/g,'').replace(/^0+/,'').toUpperCase():''; const nt=s=>{ let d=String(s||'').replace(/\D/g,''); if(d.length===11&&d.startsWith('51')) d=d.slice(2); return d.length>=7?d:''; };
+  return S.rows.find(r=>r.id!==exceptoId && ((ch.dni&&nd(r.dni)===nd(ch.dni)) || (ch.celular&&nt(ch.celular)&&nt(r.celular)===nt(ch.celular)) || (ch.correo&&r.correo&&r.correo.toLowerCase()===ch.correo.toLowerCase())));
+}
+
+$('#b-nuevo').onclick=()=>{
+  const html='<div class="grid2">'+S.cols.filter(c=>!['fecha_postulacion','origen'].includes(c.clave)).map(c=>campoHTML(c,'')).join('')+'</div><div class="msg error" id="n-msg"></div>';
+  modal('Agregar candidato', html, [['Cancelar','',()=>true],['Guardar candidato','primario',async v=>{
+    try{ const ch=leerForm(v,null); validarAlta(ch); const d=duplicado(ch);
+      if(d && !confirm(`Ya existe un candidato parecido (${[d.nombre,d.apellido_paterno].filter(Boolean).join(' ')}, DNI ${d.dni||'-'}, cel. ${d.celular||'-'}). ¿Guardar de todos modos?`)) return false;
+      ch.origen='Manual'; ch.fecha_postulacion=new Date().toISOString();
+      const { data, error } = await sb.from('candidatos').insert(ch).select(); if(error) throw error;
+      if(!S.rows.some(r=>r.id===data[0].id)) S.rows.push(data[0]); toast('Candidato agregado','ok'); render(); return true;
+    }catch(e){ v.querySelector('#n-msg').textContent=errMsg(e); return false; } }]], 'ancho');
+};
+
+async function abrirFicha(id){
+  const r=S.rows.find(x=>x.id===id); if(!r) return;
+  const html=`<div class="grid2">${S.cols.map(c=>campoHTML(c, val(r,c))).join('')}</div>
+    <div class="msg error" id="e-msg"></div>
+    <p style="font-size:11px;color:#888">Última modificación: ${esc(r.updated_by||'-')} · ${new Date(r.updated_at).toLocaleString('es-PE')}</p>
+    <h3 class="museo" style="color:var(--morado);margin:16px 0 4px">Historial de cambios</h3><div id="e-hist">Cargando…</div>`;
+  const v=modal('Ficha del candidato', html, [['Eliminar','peligro',async()=>{ await eliminar([id]); return !S.rows.some(x=>x.id===id); }],['Cancelar','',()=>true],['Guardar cambios','primario',async v=>{
+    try{ const ch=leerForm(v,r); if(!Object.keys(ch).length) return true;
+      const tmp={...r,...ch}; validarAlta(tmp); const d=duplicado(tmp,id);
+      if(d && (ch.dni||ch.celular||ch.correo) && !confirm(`Otro candidato tiene el mismo DNI, celular o correo (${[d.nombre,d.apellido_paterno].filter(Boolean).join(' ')}). ¿Guardar de todos modos?`)) return false;
+      return await guardar(id,ch);
+    }catch(e){ v.querySelector('#e-msg').textContent=errMsg(e); return false; } }]], 'ancho');
+  const { data } = await sb.from('historial').select('*').eq('candidato_id',id).order('fecha',{ascending:false}).limit(50);
+  const et=k=>colDe(k)?.etiqueta||k;
+  v.querySelector('#e-hist').innerHTML=(data||[]).map(h=>{
+    let det=''; if(h.accion==='EDITADO'&&h.cambios) det=Object.entries(h.cambios).map(([k,x])=>{
+      if(k==='extra'){ const a=x.antes||{}, d=x.despues||{}; return Object.keys({...a,...d}).filter(q=>a[q]!==d[q]).map(q=>`<div>${esc(et(q))}: <s>${esc(a[q]??'—')}</s> → <b>${esc(d[q]??'—')}</b></div>`).join(''); }
+      return `<div>${esc(et(k))}: <s>${esc(x.antes??'—')}</s> → <b>${esc(x.despues??'—')}</b></div>`; }).join('');
+    return `<div class="hist"><span class="q">${esc(h.accion==='CREADO'?'Registrado':h.accion==='EDITADO'?'Editado':h.accion)}</span> por ${esc(h.usuario||'-')} <span class="d">${new Date(h.fecha).toLocaleString('es-PE')}</span>${det}</div>`;
+  }).join('') || '<p>Sin cambios registrados.</p>';
+}
+
+/* ============ CONFIGURACIÓN ============ */
+$('#b-config').onclick=()=>abrirConfig('col');
+function abrirConfig(tab, colSel){
+  const v=modal('Configurar columnas y desplegables', `<div class="tabs"><button data-t="col">Columnas</button><button data-t="op">Desplegables</button></div><div id="cfg"></div>`, [], 'ancho');
+  const pint=t=>{ v.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); t==='col'?pintarCols(v):pintarOps(v,colSel); };
+  v.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>pint(b.dataset.t)); pint(tab);
+}
+function pintarCols(v){
+  const box=v.querySelector('#cfg');
+  box.innerHTML=`<p style="font-size:12px">Cambia el nombre, tipo, visibilidad, ancho y orden. Los cambios se aplican para todo el equipo.</p>
+   <div class="cfg-fila cab"><span></span><span>Nombre visible</span><span>Tipo</span><span>Visible</span><span>Ancho</span><span>Orden</span></div>
+   ${S.cols.map((c,i)=>`<div class="cfg-fila" data-k="${esc(c.clave)}">
+     <span>${c.sistema?'':'<button class="btn chico peligro" data-borrar title="Eliminar columna">×</button>'}</span>
+     <input type="text" value="${esc(c.etiqueta)}" data-e="etiqueta">
+     <select data-e="tipo">${['texto','texto_largo','numero','fecha','lista'].map(t=>`<option value="${t}" ${t===c.tipo?'selected':''}>${{texto:'Texto',texto_largo:'Texto largo',numero:'Número',fecha:'Fecha',lista:'Desplegable'}[t]}</option>`).join('')}</select>
+     <input type="checkbox" data-e="visible" ${c.visible?'checked':''} aria-label="Visible">
+     <input type="number" min="60" max="600" step="10" value="${c.ancho}" data-e="ancho">
+     <span><button class="btn chico" data-mv="-1" ${i===0?'disabled':''} aria-label="Subir">↑</button> <button class="btn chico" data-mv="1" ${i===S.cols.length-1?'disabled':''} aria-label="Bajar">↓</button></span></div>`).join('')}
+   <h3 class="museo" style="color:var(--morado);margin:18px 0 6px">Nueva columna</h3>
+   <div style="display:flex;gap:8px"><input type="text" id="nc-et" placeholder="Nombre de la columna"><select id="nc-tp" style="width:170px"><option value="texto">Texto</option><option value="texto_largo">Texto largo</option><option value="numero">Número</option><option value="fecha">Fecha</option><option value="lista">Desplegable</option></select><button class="btn primario" id="nc-ok">Agregar</button></div>`;
+  box.querySelectorAll('.cfg-fila[data-k]').forEach(f=>{ const k=f.dataset.k;
+    f.querySelectorAll('[data-e]').forEach(el=>el.onchange=async()=>{ const e=el.dataset.e; let x=el.type==='checkbox'?el.checked:el.value;
+      if(e==='ancho') x=Math.max(60,Math.min(600,+x||160)); if(e==='etiqueta'&&!x.trim()){ toast('El nombre no puede estar vacío','error'); return; }
+      const { error } = await sb.from('columnas').update({[e]:x}).eq('clave',k); if(error){ toast(errMsg(error),'error'); return; }
+      Object.assign(colDe(k),{[e]:x}); render(); if(e==='tipo'&&x==='lista') toast('Configura sus opciones en la pestaña Desplegables'); });
+    f.querySelectorAll('[data-mv]').forEach(b=>b.onclick=async()=>{ const i=S.cols.findIndex(c=>c.clave===k), j=i+(+b.dataset.mv); if(j<0||j>=S.cols.length) return;
+      const a=S.cols[i], c2=S.cols[j]; [S.cols[i],S.cols[j]]=[c2,a]; const ups=S.cols.map((c,n)=>({clave:c.clave,orden:n*10}));
+      for(const u of ups){ const c=colDe(u.clave); if(c.orden!==u.orden){ c.orden=u.orden; await sb.from('columnas').update({orden:u.orden}).eq('clave',u.clave); } }
+      pintarCols(v); render(); });
+    const bb=f.querySelector('[data-borrar]'); if(bb) bb.onclick=async()=>{ const c=colDe(k);
+      if(!confirm(`¿Eliminar la columna "${c.etiqueta}"? Se ocultarán sus datos y sus opciones de desplegable.`)) return;
+      const { error } = await sb.from('columnas').delete().eq('clave',k); if(error){ toast(errMsg(error),'error'); return; }
+      S.cols=S.cols.filter(x=>x.clave!==k); delete S.filtros[k]; pintarCols(v); render(); };
+  });
+  box.querySelector('#nc-ok').onclick=async()=>{ const et=box.querySelector('#nc-et').value.trim(); if(!et){ toast('Escribe el nombre','error'); return; }
+    let clave='c_'+norm(et).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,36); if(clave==='c_') clave='c_col';
+    let k=clave,n=2; while(colDe(k)) k=clave+'_'+(n++);
+    const tp=box.querySelector('#nc-tp').value; const orden=(S.cols.at(-1)?.orden||0)+10;
+    const { data, error } = await sb.from('columnas').insert({clave:k,etiqueta:et,tipo:tp,orden,visible:true,sistema:false,ancho:160}).select();
+    if(error){ toast(errMsg(error),'error'); return; } S.cols.push(data[0]); toast('Columna agregada','ok'); render();
+    if(tp==='lista'){ v.remove(); abrirConfig('op',k); } else pintarCols(v); };
+}
+function pintarOps(v, sel){
+  const box=v.querySelector('#cfg'); const listas=S.cols.filter(c=>c.tipo==='lista');
+  if(!listas.length){ box.innerHTML='<p>No hay columnas de tipo Desplegable. Cambia el tipo de una columna en la pestaña Columnas.</p>'; return; }
+  sel = sel && listas.some(c=>c.clave===sel) ? sel : (box.dataset.sel && listas.some(c=>c.clave===box.dataset.sel) ? box.dataset.sel : listas[0].clave); box.dataset.sel=sel;
+  const c=colDe(sel); const ops=S.opts[sel]||[];
+  const uso=o=>S.rows.filter(r=>val(r,c)===o).length;
+  const enDatos=[...new Set(S.rows.map(r=>val(r,c)).filter(x=>x!==''&&!ops.some(o=>o.valor===x)))];
+  box.innerHTML=`<div style="display:flex;gap:8px;align-items:center;margin:8px 0 12px"><b>Columna:</b><select id="op-col" style="width:260px">${listas.map(l=>`<option value="${esc(l.clave)}" ${l.clave===sel?'selected':''}>${esc(l.etiqueta)}</option>`).join('')}</select></div>
+    <div class="op-fila cab" style="font-weight:600;font-size:11px">OPCIÓN<span>EN USO</span><span>ORDEN</span><span></span></div>
+    ${ops.map((o,i)=>`<div class="op-fila" data-id="${o.id}"><input type="text" value="${esc(o.valor)}" data-orig="${esc(o.valor)}"><span>${uso(o.valor)}</span><span><button class="btn chico" data-mv="-1" ${i===0?'disabled':''} aria-label="Subir">↑</button><button class="btn chico" data-mv="1" ${i===ops.length-1?'disabled':''} aria-label="Bajar">↓</button></span><button class="btn chico peligro" data-del aria-label="Eliminar opción">×</button></div>`).join('')}
+    <div style="display:flex;gap:8px;margin-top:12px"><input type="text" id="op-nuevo" placeholder="Nueva opción"><button class="btn primario" id="op-add">Agregar</button></div>
+    ${enDatos.length?`<p style="font-size:12px;margin-top:12px">Hay ${enDatos.length} valor(es) en los datos que no están en la lista (${esc(enDatos.slice(0,6).join(', '))}${enDatos.length>6?'…':''}). <button class="enlace" id="op-imp">Agregarlos a la lista</button></p>`:''}
+    <p style="font-size:11px;color:#888;margin-top:10px">Al renombrar una opción también se actualizan los candidatos que la tienen.</p>`;
+  box.querySelector('#op-col').onchange=e=>pintarOps(v,e.target.value);
+  const recargar=async()=>{ await cargarConfig(); pintarOps(v,sel); render(); };
+  box.querySelectorAll('.op-fila[data-id]').forEach(f=>{ const id=+f.dataset.id;
+    const inp=f.querySelector('input'); inp.onchange=async()=>{ const nuevo=inp.value.trim(), ant=inp.dataset.orig; if(!nuevo||nuevo===ant){ inp.value=ant; return; }
+      if(ops.some(o=>o.valor===nuevo)){ toast('Esa opción ya existe','error'); inp.value=ant; return; }
+      const { data, error } = await sb.rpc('renombrar_opcion',{p_columna:sel,p_antes:ant,p_despues:nuevo}); if(error){ toast(errMsg(error),'error'); return; }
+      toast(`Opción renombrada (${data} candidato(s) actualizados)`,'ok'); await cargarFilas(); recargar(); };
+    f.querySelector('[data-del]').onclick=async()=>{ const o=ops.find(x=>x.id===id), n=uso(o.valor);
+      if(!confirm(`¿Eliminar la opción "${o.valor}"?${n?`\n${n} candidato(s) la tienen: conservarán el valor, pero ya no aparecerá en la lista.`:''}`)) return;
+      const { error } = await sb.from('opciones').delete().eq('id',id); if(error){ toast(errMsg(error),'error'); return; } recargar(); };
+    f.querySelectorAll('[data-mv]').forEach(b=>b.onclick=async()=>{ const i=ops.findIndex(o=>o.id===id), j=i+(+b.dataset.mv); const arr=[...ops]; [arr[i],arr[j]]=[arr[j],arr[i]];
+      for(let n=0;n<arr.length;n++) if(arr[n].orden!==n) await sb.from('opciones').update({orden:n}).eq('id',arr[n].id); recargar(); });
+  });
+  const add=async vals=>{ const base=ops.length; const filas=vals.map((x,i)=>({columna:sel,valor:x,orden:base+i}));
+    const { error } = await sb.from('opciones').insert(filas); if(error){ toast(/duplicate/.test(error.message)?'Esa opción ya existe':errMsg(error),'error'); return; } recargar(); };
+  box.querySelector('#op-add').onclick=()=>{ const x=box.querySelector('#op-nuevo').value.trim(); if(x) add([x]); };
+  box.querySelector('#op-nuevo').onkeydown=e=>{ if(e.key==='Enter') box.querySelector('#op-add').click(); };
+  const imp=box.querySelector('#op-imp'); if(imp) imp.onclick=()=>add(enDatos.sort(cmp));
+}
+
+/* ============ EQUIPO / SYNC / EXPORT / CUENTA ============ */
+$('#b-menu').onclick=e=>{ e.stopPropagation(); $('#menu-lista').classList.toggle('oculto'); };
+$('#m-salir').onclick=async()=>{ if(S.canal) sb.removeChannel(S.canal); await sb.auth.signOut(); location.reload(); };
+$('#m-pass').onclick=()=>{ $('#menu-lista').classList.add('oculto');
+  modal('Cambiar mi contraseña', `<div class="campo"><label for="cp1">Nueva contraseña (mín. 8)</label><input type="password" id="cp1" autocomplete="new-password"></div><div class="campo"><label for="cp2">Repite</label><input type="password" id="cp2" autocomplete="new-password"></div><div class="msg error" id="cp-msg"></div>`,
+  [['Cancelar','',()=>true],['Guardar','primario',async v=>{ const a=v.querySelector('#cp1').value, b=v.querySelector('#cp2').value;
+    if(a.length<8){ v.querySelector('#cp-msg').textContent='Mínimo 8 caracteres.'; return false; } if(a!==b){ v.querySelector('#cp-msg').textContent='No coinciden.'; return false; }
+    const { error } = await sb.auth.updateUser({password:a}); if(error){ v.querySelector('#cp-msg').textContent=error.message; return false; } toast('Contraseña actualizada','ok'); return true; }]]); };
+
+$('#m-equipo').onclick=async()=>{ $('#menu-lista').classList.add('oculto'); await cargarConfig();
+  const v=modal('Accesos del equipo', `<p style="font-size:12px">Para dar acceso (o restablecer una contraseña olvidada), genera un código y compártelo con la persona. Lo usa una sola vez en <b>"Activa tu cuenta con un código"</b> y elige su propia contraseña.</p>
+    ${S.perfiles.map(p=>`<div class="equipo-fila"><b>${esc(p.nombre)}</b><span>${esc(p.email)}</span><span>${p.user_id?'<span class="pill" style="background:#e3f1e8;color:#2e7d4f">Activo</span>':'<span class="pill" style="background:#fff1dc;color:#b26a00">Por activar</span>'}${p.codigo_vigente?' <span class="pill" style="background:#f3e8f0;color:#822470">código vigente</span>':''}</span><button class="btn chico" data-cod="${p.id}">${p.user_id?'Código para restablecer':'Generar código'}</button></div>`).join('')}
+    <div id="eq-cod" style="margin-top:14px"></div>`);
+  v.querySelectorAll('[data-cod]').forEach(b=>b.onclick=async()=>{ const p=S.perfiles.find(x=>x.id===b.dataset.cod);
+    if(p.codigo_vigente && !confirm('Ya hay un código vigente para '+p.nombre+'. Si generas uno nuevo, el anterior deja de funcionar. ¿Continuar?')) return;
+    const { data, error } = await sb.rpc('generar_codigo',{p_perfil:p.id}); if(error){ toast(errMsg(error),'error'); return; }
+    v.querySelector('#eq-cod').innerHTML=`<p>Código para <b>${esc(p.nombre)}</b> (${esc(p.email)}):</p><span class="codigo">${esc(data)}</span><p style="font-size:11px;color:#888">Compártelo por un canal privado. Se puede usar una sola vez.</p>`; });
+};
+
+$('#m-sync').onclick=async()=>{ $('#menu-lista').classList.add('oculto');
+  const { data, error } = await sb.from('sync_log').select('*').order('fecha',{ascending:false}).limit(30);
+  if(error){ toast(errMsg(error),'error'); return; }
+  const filas=(data||[]).map(s=>`<tr><td>${new Date(s.fecha).toLocaleString('es-PE')}</td><td>${s.recibidos}</td><td><b>${s.insertados}</b></td><td>${s.duplicados}</td><td>${s.excluidos_funnel}</td><td>${s.invalidos}</td></tr>`).join('');
+  modal('Sincronización con Google Sheets', `<p style="font-size:12px">El script de Google Sheets revisa cada 15 minutos las pestañas cuyo nombre contiene <b>Planta</b>, <b>Campaña</b> o <b>Kallpawasi</b> y envía solo los postulantes nuevos. Antes de entrar a la base, cada postulante se cruza por DNI, correo y celular con los candidatos existentes y con el Funnel (Contratado / No Contratado).</p>
+    ${filas?`<div style="overflow:auto"><table style="width:100%;font-size:12px"><thead><tr><th style="position:static;padding:6px">Fecha</th><th style="position:static;padding:6px">Recibidos</th><th style="position:static;padding:6px">Nuevos</th><th style="position:static;padding:6px">Duplicados</th><th style="position:static;padding:6px">Excluidos Funnel</th><th style="position:static;padding:6px">Sin datos</th></tr></thead><tbody>${filas}</tbody></table></div>`:'<p><b>Aún no hay sincronizaciones registradas.</b> Instala el script en el Google Sheets para empezar.</p>'}`, [], 'ancho');
+};
+
+$('#m-export').onclick=()=>{ $('#menu-lista').classList.add('oculto'); const cols=visibles(), rs=filtradas();
+  const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
+  const csv=[cols.map(c=>q(c.etiqueta)).join(','), ...rs.map(r=>cols.map(c=>q(mostrar(r,c))).join(','))].join('\r\n');
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='candidatos_kallpawasi_'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); toast(rs.length+' candidatos exportados','ok'); };
+
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(popAbierto){ cerrarPop(); return; }
+  const vs=document.querySelectorAll('.velo'); if(vs.length) vs[vs.length-1].remove(); });
+sb.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_OUT') verLogin(false); });
+iniciar();
+</script>
+</body>
+</html>
