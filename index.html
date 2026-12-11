@@ -103,7 +103,12 @@ tbody tr.sel{background:#f6dbe8}
 tbody tr.flash{animation:flash 1.6s}
 @keyframes flash{from{background:#ffe9a8}to{}}
 td{padding:6px 8px;border-bottom:1px solid #eee;border-right:1px solid #f0ecea;vertical-align:middle;max-width:340px}
-td .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:text;min-height:18px}
+td .txt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:cell;min-height:18px}
+#tbody td:not(.chk):not(.acciones){cursor:cell;user-select:none}
+#tbody td.csel{background:#f3d9e8 !important;box-shadow:inset 0 0 0 1px rgba(186,12,92,.55)}
+thead th.csel-h{background:var(--magenta) !important}
+.selbar{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--magenta);border-radius:8px;padding:3px 8px}
+.selbar b{color:var(--magenta)}
 td.largo .txt{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 td select.inl{border:1px solid transparent;background:transparent;padding:3px 4px;border-radius:4px;width:100%;cursor:pointer}
 td select.inl:hover{border-color:var(--linea);background:#fff}
@@ -148,7 +153,7 @@ td.acciones button{background:none;border:none;color:var(--morado);padding:2px 4
 .hist .d{color:#777;font-size:11px}
 .codigo{font-family:monospace;font-size:20px;letter-spacing:2px;background:var(--beige);padding:8px 12px;border-radius:6px;display:inline-block;color:var(--berenjena)}
 .equipo-fila{display:grid;grid-template-columns:1fr 1.6fr 110px 140px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #eee}
-#toasts{position:fixed;bottom:16px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:300}
+#toasts{position:fixed;bottom:58px;right:16px;display:flex;flex-direction:column;gap:8px;z-index:300}
 .toast{background:var(--gris);color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:360px;font-size:12px}
 .toast.error{background:var(--rojo)} .toast.ok{background:var(--ok)}
 .vacio-tabla{padding:40px;text-align:center;color:#888}
@@ -261,7 +266,8 @@ thead th .pin{font-size:10px;opacity:.9}
   <div class="pie">
     <span id="conteo"></span>
     <div class="esp"></div>
-    <span>Doble clic en una celda de texto para editarla · Enter guarda · Esc cancela</span>
+    <span class="selbar oculto" id="sel-info"><span id="sel-txt"></span><button class="btn chico" id="b-copiar" title="Ctrl+C">Copiar</button><button class="btn chico" id="b-copiar-lista" title="Sin vacíos ni repetidos, separados por punto y coma (útil para correos)">Copiar como lista ( ; )</button><button class="btn chico" id="b-sel-x" aria-label="Quitar selección">×</button></span>
+    <span id="ayuda">Clic en un encabezado selecciona la columna · Arrastra sobre celdas para seleccionar · Ctrl+C copia · Doble clic edita</span>
   </div>
 </section>
 
@@ -381,7 +387,7 @@ function filtradas(){
 /* ============ RENDER ============ */
 const COLOR_EV = { 'Apto':['#e3f1e8','#2e7d4f'], 'No Apto':['#fbe4e2','#C51C08'], 'En Proceso':['#fff1dc','#b26a00'] };
 function render(){
-  const cols=visibles(), rs=filtradas();
+  const cols=visibles(), rs=filtradas(); S._cols=cols; S._rs=rs;
   // kpis
   const tot=S.rows.length, sinR=S.rows.filter(r=>!r.reclutador).length;
   const cuenta=v=>S.rows.filter(r=>r.evaluacion_gh===v).length;
@@ -402,11 +408,10 @@ function render(){
   const todosSel = rs.length>0 && rs.every(r=>S.sel.has(r.id));
   $('#thead').innerHTML='<tr><th class="chk"><input type="checkbox" id="chk-all" '+(todosSel?'checked':'')+' aria-label="Seleccionar todo"></th>'+
     cols.map(c=>{ const o=S.orden&&S.orden.clave===c.clave?(S.orden.dir==='asc'?' ▲':' ▼'):''; const on=S.filtros[c.clave]?'on':'';
-      return `<th style="min-width:${c.ancho}px;max-width:${Math.max(c.ancho,340)}px"><div class="th"><span class="tit" data-ord="${esc(c.clave)}" title="Ordenar">${S.vista.congeladas.includes(c.clave)?'<span class="pin">📌</span> ':''}${esc(c.etiqueta)}${o}</span><button class="fbtn ${on}" data-f="${esc(c.clave)}" title="Filtrar y ordenar">▾</button></div></th>`; }).join('')+
+      return `<th style="min-width:${c.ancho}px;max-width:${Math.max(c.ancho,340)}px"><div class="th"><span class="tit" data-ord="${esc(c.clave)}" title="Clic: seleccionar columna (Ctrl/Shift para varias). Ordena y filtra con ▾">${S.vista.congeladas.includes(c.clave)?'<span class="pin">📌</span> ':''}${esc(c.etiqueta)}${o}</span><button class="fbtn ${on}" data-f="${esc(c.clave)}" title="Filtrar y ordenar">▾</button></div></th>`; }).join('')+
     '<th style="min-width:70px"><div class="th">Acciones</div></th></tr>';
   $('#chk-all').onchange=e=>{ rs.forEach(r=>e.target.checked?S.sel.add(r.id):S.sel.delete(r.id)); render(); };
-  $('#thead').querySelectorAll('[data-ord]').forEach(el=>el.onclick=()=>{ const k=el.dataset.ord;
-    S.orden = !S.orden||S.orden.clave!==k ? {clave:k,dir:'asc'} : S.orden.dir==='asc' ? {clave:k,dir:'desc'} : null; render(); });
+  $('#thead').querySelectorAll('[data-ord]').forEach(el=>el.onclick=e=>seleccionarColumna(el.dataset.ord, e));
   $('#thead').querySelectorAll('[data-f]').forEach(el=>el.onclick=e=>{ e.stopPropagation(); abrirFiltro(el.dataset.f, el); });
 
   // cuerpo
@@ -419,7 +424,7 @@ function render(){
   }).join('') + (rs.length>S.limite?`<tr><td colspan="${cols.length+2}" style="text-align:center;padding:12px"><button class="btn chico" id="b-mas">Mostrar ${Math.min(500,rs.length-S.limite)} más (${rs.length-S.limite} restantes)</button></td></tr>`:'');
   S.flash=null;
   $('#tabla').classList.toggle('compacta',S.vista.densidad==='compacta'); document.body.classList.toggle('compacta',S.vista.densidad==='compacta');
-  aplicarCongelado();
+  aplicarCongelado(); pintarSel();
   const bm=$('#b-mas'); if(bm) bm.onclick=()=>{ S.limite+=500; render(); };
 
   $('#conteo').textContent=`Mostrando ${Math.min(rs.length,S.limite)} de ${rs.length} filtrados · ${S.rows.length} en total`;
@@ -492,6 +497,78 @@ function abrirVista(ancla){
   const rc=ancla.getBoundingClientRect(); p.style.top=(rc.bottom+4)+'px'; p.style.left=Math.max(8,Math.min(rc.left, innerWidth-350))+'px';
 }
 if(document.fonts) document.fonts.ready.then(()=>{ if(S.perfil) aplicarCongelado(); });
+
+/* ============ SELECCIÓN DE CELDAS (tipo Excel) ============ */
+// S.csel = {tipo:'cols', claves:[...], ultimo} | {tipo:'rango', a:{id,c}, b:{id,c}}
+function selInfo(){
+  const cols=S._cols||visibles(), rs=S._rs||filtradas(); const x=S.csel; if(!x) return null;
+  if(x.tipo==='cols'){ const cs=cols.filter(c=>x.claves.includes(c.clave)); return cs.length?{rows:rs,cols:cs}:null; }
+  const ia=rs.findIndex(r=>r.id===x.a.id), ib=rs.findIndex(r=>r.id===x.b.id);
+  const ca=cols.findIndex(c=>c.clave===x.a.c), cb=cols.findIndex(c=>c.clave===x.b.c);
+  if(ia<0||ib<0||ca<0||cb<0) return null;
+  return { rows:rs.slice(Math.min(ia,ib),Math.max(ia,ib)+1), cols:cols.slice(Math.min(ca,cb),Math.max(ca,cb)+1) };
+}
+let rafSel=0;
+function pintarSel(){ cancelAnimationFrame(rafSel); rafSel=requestAnimationFrame(()=>{
+  const info=selInfo(), cols=S._cols||[];
+  $('#tbody').querySelectorAll('td.csel').forEach(td=>td.classList.remove('csel'));
+  $('#thead').querySelectorAll('th.csel-h').forEach(th=>th.classList.remove('csel-h'));
+  const caja=$('#sel-info');
+  if(!info){ caja.classList.add('oculto'); $('#ayuda').classList.remove('oculto'); return; }
+  const idx=info.cols.map(c=>cols.indexOf(c)+1), ids=new Set(info.rows.map(r=>r.id));
+  $('#tbody').querySelectorAll('tr[data-id]').forEach(tr=>{ if(ids.has(+tr.dataset.id)) idx.forEach(i=>{ const td=tr.cells[i]; if(td) td.classList.add('csel'); }); });
+  if(S.csel.tipo==='cols'){ const ths=$('#thead').querySelectorAll('th'); idx.forEach(i=>ths[i]&&ths[i].classList.add('csel-h')); }
+  const vals=[]; info.rows.forEach(r=>info.cols.forEach(c=>vals.push(mostrar(r,c).trim())));
+  const llenos=vals.filter(Boolean), unicos=new Set(llenos.map(v=>v.toLowerCase()));
+  $('#sel-txt').innerHTML=`<b>${vals.length}</b> celdas · ${llenos.length} con datos · ${unicos.size} únicos`;
+  caja.classList.remove('oculto'); $('#ayuda').classList.add('oculto');
+}); }
+function seleccionarColumna(k, e){
+  const x=S.csel, cols=(S._cols||visibles()).map(c=>c.clave);
+  if(x && x.tipo==='cols' && (e.ctrlKey||e.metaKey)){
+    x.claves = x.claves.includes(k) ? x.claves.filter(q=>q!==k) : [...x.claves,k]; x.ultimo=k; if(!x.claves.length) S.csel=null;
+  } else if(x && x.tipo==='cols' && e.shiftKey && x.ultimo){
+    const i=cols.indexOf(x.ultimo), j=cols.indexOf(k); x.claves=cols.slice(Math.min(i,j),Math.max(i,j)+1);
+  } else S.csel = (x && x.tipo==='cols' && x.claves.length===1 && x.claves[0]===k) ? null : {tipo:'cols', claves:[k], ultimo:k};
+  pintarSel();
+}
+let arrastrando=false;
+function celdaDe(td){ if(!td || td.classList.contains('chk') || td.classList.contains('acciones')) return null;
+  const tr=td.parentElement; const id=+tr.dataset.id; const c=(S._cols||[])[td.cellIndex-1]; return id && c ? {id, c:c.clave} : null; }
+$('#tbody').addEventListener('mousedown', e=>{
+  if(e.button!==0 || e.target.closest('input,textarea,button')) return;
+  if(e.target.closest('select') && !e.shiftKey) return;           // el desplegable funciona normal
+  const p=celdaDe(e.target.closest('td')); if(!p) return;
+  if(e.shiftKey && S.csel && S.csel.tipo==='rango') S.csel.b=p; else S.csel={tipo:'rango', a:p, b:{...p}};
+  arrastrando=true; e.preventDefault(); if(document.activeElement && document.activeElement!==document.body) document.activeElement.blur(); pintarSel();
+});
+$('#tbody').addEventListener('mouseover', e=>{ if(!arrastrando) return; const p=celdaDe(e.target.closest('td'));
+  if(p && S.csel && (S.csel.b.id!==p.id || S.csel.b.c!==p.c)){ S.csel.b=p; pintarSel(); } });
+document.addEventListener('mouseup', ()=>{ arrastrando=false; });
+
+function textoSel(lista){
+  const info=selInfo(); if(!info) return {t:'',n:0};
+  if(lista){ const vistos=new Set(), out=[];
+    info.rows.forEach(r=>info.cols.forEach(c=>{ const v=mostrar(r,c).trim(); const k=v.toLowerCase(); if(v && !vistos.has(k)){ vistos.add(k); out.push(v); } }));
+    return {t:out.join('; '), n:out.length}; }
+  const q=v=>/[\t\n\r"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;
+  return {t:info.rows.map(r=>info.cols.map(c=>q(mostrar(r,c))).join('\t')).join('\n'), n:info.rows.length*info.cols.length};
+}
+async function copiarSel(lista=false){
+  const {t,n}=textoSel(lista); if(!n){ toast('No hay datos para copiar','error'); return; }
+  try{ await navigator.clipboard.writeText(t); }
+  catch(_){ const ta=document.createElement('textarea'); ta.value=t; ta.style.position='fixed'; ta.style.opacity='0'; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+  toast(lista ? `${n} valores copiados, separados por ";"` : `${n} celdas copiadas · pégalas en Excel o Sheets`,'ok');
+}
+$('#b-copiar').onclick=()=>copiarSel(false);
+$('#b-copiar-lista').onclick=()=>copiarSel(true);
+$('#b-sel-x').onclick=()=>{ S.csel=null; pintarSel(); };
+document.addEventListener('keydown', e=>{
+  if(!(e.ctrlKey||e.metaKey) || e.key.toLowerCase()!=='c' || !S.csel) return;
+  const ae=document.activeElement; if(ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) return;
+  if(String(window.getSelection()||'').trim()) return;
+  e.preventDefault(); copiarSel(false);
+});
 
 /* ============ EDICIÓN ============ */
 function parche(r,c,v){ v = (v===''||v==null)?null:v;
@@ -795,7 +872,8 @@ $('#m-export').onclick=()=>{ $('#menu-lista').classList.add('oculto'); const col
   a.download='candidatos_kallpawasi_'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); toast(rs.length+' candidatos exportados','ok'); };
 
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(popAbierto){ cerrarPop(); return; }
-  const vs=document.querySelectorAll('.velo'); if(vs.length) vs[vs.length-1].remove(); });
+  const vs=document.querySelectorAll('.velo'); if(vs.length){ vs[vs.length-1].remove(); return; }
+  if(S.csel){ S.csel=null; pintarSel(); } });
 sb.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_OUT') verLogin(false); });
 iniciar();
 </script>
