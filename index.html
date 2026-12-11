@@ -152,6 +152,29 @@ td.acciones button{background:none;border:none;color:var(--morado);padding:2px 4
 .toast{background:var(--gris);color:#fff;padding:10px 14px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.25);max-width:360px;font-size:12px}
 .toast.error{background:var(--rojo)} .toast.ok{background:var(--ok)}
 .vacio-tabla{padding:40px;text-align:center;color:#888}
+/* vista compacta */
+table.compacta td{padding:2px 6px;font-size:12px}
+table.compacta td .txt{min-height:15px}
+table.compacta td.largo .txt{display:block;white-space:nowrap;-webkit-line-clamp:unset}
+table.compacta td select.inl{padding:1px 2px;font-size:12px}
+table.compacta thead th .th{padding:5px 6px}
+table.compacta td.acciones button{font-size:12px;padding:0 3px}
+body.compacta .kpis{padding-top:8px}
+body.compacta .kpi{padding:4px 10px;min-width:80px}
+body.compacta .kpi b{font-size:16px}
+body.compacta .barra{padding:8px 18px}
+/* panel vista */
+.pop.vista{width:340px}
+.pop .seg{display:flex;border:1px solid var(--morado);border-radius:6px;overflow:hidden;margin-bottom:10px}
+.pop .seg button{flex:1;border:none;background:#fff;color:var(--morado);padding:6px;font-weight:600}
+.pop .seg button.on{background:var(--morado);color:#fff}
+.pop .vcol{display:grid;grid-template-columns:1fr 64px 70px;align-items:center;gap:6px;padding:4px;border-radius:4px;font-size:12px}
+.pop .vcol:hover{background:var(--suave)}
+.pop .vcol.cab{font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:.03em;color:#888}
+.pop .vcol label{display:flex;justify-content:center}
+.pop .acc-pop{display:flex;gap:6px;margin-bottom:8px}
+.pop .acc-pop .btn{flex:1}
+thead th .pin{font-size:10px;opacity:.9}
 @media (max-width:760px){.grid2{grid-template-columns:1fr}.barra .buscar{width:100%}header.top .sub{display:none}}
 </style>
 </head>
@@ -219,6 +242,7 @@ td.acciones button{background:none;border:none;color:var(--morado);padding:2px 4
 
   <div class="barra">
     <input type="text" class="buscar" id="buscar" placeholder="Buscar en todas las columnas…">
+    <button class="btn chico" id="b-vista" title="Densidad, columnas visibles y congeladas">☰ Vista</button>
     <button class="btn chico" id="b-limpiar">Limpiar filtros</button>
     <div class="chips" id="chips"></div>
     <div style="flex:1"></div>
@@ -232,7 +256,7 @@ td.acciones button{background:none;border:none;color:var(--morado);padding:2px 4
   </div>
 
   <div class="tabla-wrap" id="tabla-wrap">
-    <table><thead id="thead"></thead><tbody id="tbody"></tbody></table>
+    <style id="estilo-frz"></style><table id="tabla"><thead id="thead"></thead><tbody id="tbody"></tbody></table>
   </div>
   <div class="pie">
     <span id="conteo"></span>
@@ -253,7 +277,8 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSe
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VACIO = '(Vacío)';
-const S = { perfil:null, perfiles:[], cols:[], opts:{}, rows:[], filtros:{}, orden:null, q:'', sel:new Set(), kpi:null, limite:500, canal:null };
+const S = { perfil:null, perfiles:[], cols:[], opts:{}, rows:[], filtros:{}, orden:null, q:'', sel:new Set(), kpi:null, limite:500, canal:null,
+  vista:{ densidad:'normal', visibles:{}, congeladas:[] } };
 
 function toast(msg, tipo='') { const t=document.createElement('div'); t.className='toast '+tipo; t.textContent=msg; $('#toasts').appendChild(t); setTimeout(()=>t.remove(), tipo==='error'?7000:3800); }
 function errMsg(e){ const m=(e&&(e.message||e.error_description||e.msg))||String(e);
@@ -305,6 +330,8 @@ async function iniciar(){
   if(!perf){ await sb.auth.signOut(); verLogin(false); $('#l-msg').className='msg error'; $('#l-msg').textContent='Tu usuario no está habilitado en esta aplicación.'; return; }
   S.perfil=perf; $('#u-nombre').textContent=perf.nombre;
   $('#login').classList.add('oculto'); $('#app').classList.remove('oculto');
+  try { const { data:pv } = await sb.from('preferencias_vista').select('datos').maybeSingle();
+    if(pv&&pv.datos) S.vista={ densidad:pv.datos.densidad||'normal', visibles:pv.datos.visibles||{}, congeladas:pv.datos.congeladas||[] }; } catch(e){}
   try { await cargarConfig(); await cargarFilas(); } catch(e){ toast('Error al cargar: '+errMsg(e),'error'); }
   render(); suscribir();
 }
@@ -329,7 +356,8 @@ let tRender=null; function programarRender(){ clearTimeout(tRender); tRender=set
 let tCfg=null; function recargarConfig(){ clearTimeout(tCfg); tCfg=setTimeout(async()=>{ await cargarConfig(); render(); },250); }
 
 /* ============ VALORES ============ */
-const visibles=()=>S.cols.filter(c=>c.visible);
+function visibles(){ const v=S.vista; const vis=S.cols.filter(c=>v.visibles[c.clave] ?? c.visible);
+  const fz=vis.filter(c=>v.congeladas.includes(c.clave)); return [...fz, ...vis.filter(c=>!v.congeladas.includes(c.clave))]; }
 const colDe=k=>S.cols.find(c=>c.clave===k);
 function val(r,c){ const v = c.sistema ? r[c.clave] : (r.extra||{})[c.clave]; return v ?? ''; }
 function mostrar(r,c){ let v=val(r,c); if(v && c.tipo==='fecha'){ const d=new Date(v); if(!isNaN(d)) v=d.toLocaleString('es-PE',{dateStyle:'short',timeStyle:c.clave==='fecha_postulacion'?'short':undefined}); } return String(v); }
@@ -374,7 +402,7 @@ function render(){
   const todosSel = rs.length>0 && rs.every(r=>S.sel.has(r.id));
   $('#thead').innerHTML='<tr><th class="chk"><input type="checkbox" id="chk-all" '+(todosSel?'checked':'')+' aria-label="Seleccionar todo"></th>'+
     cols.map(c=>{ const o=S.orden&&S.orden.clave===c.clave?(S.orden.dir==='asc'?' ▲':' ▼'):''; const on=S.filtros[c.clave]?'on':'';
-      return `<th style="min-width:${c.ancho}px;max-width:${Math.max(c.ancho,340)}px"><div class="th"><span class="tit" data-ord="${esc(c.clave)}" title="Ordenar">${esc(c.etiqueta)}${o}</span><button class="fbtn ${on}" data-f="${esc(c.clave)}" title="Filtrar y ordenar">▾</button></div></th>`; }).join('')+
+      return `<th style="min-width:${c.ancho}px;max-width:${Math.max(c.ancho,340)}px"><div class="th"><span class="tit" data-ord="${esc(c.clave)}" title="Ordenar">${S.vista.congeladas.includes(c.clave)?'<span class="pin">📌</span> ':''}${esc(c.etiqueta)}${o}</span><button class="fbtn ${on}" data-f="${esc(c.clave)}" title="Filtrar y ordenar">▾</button></div></th>`; }).join('')+
     '<th style="min-width:70px"><div class="th">Acciones</div></th></tr>';
   $('#chk-all').onchange=e=>{ rs.forEach(r=>e.target.checked?S.sel.add(r.id):S.sel.delete(r.id)); render(); };
   $('#thead').querySelectorAll('[data-ord]').forEach(el=>el.onclick=()=>{ const k=el.dataset.ord;
@@ -390,6 +418,8 @@ function render(){
       `<td class="acciones"><button data-ver="${r.id}" title="Ver / editar ficha">✎</button><button data-del="${r.id}" title="Eliminar">🗑</button></td></tr>`;
   }).join('') + (rs.length>S.limite?`<tr><td colspan="${cols.length+2}" style="text-align:center;padding:12px"><button class="btn chico" id="b-mas">Mostrar ${Math.min(500,rs.length-S.limite)} más (${rs.length-S.limite} restantes)</button></td></tr>`:'');
   S.flash=null;
+  $('#tabla').classList.toggle('compacta',S.vista.densidad==='compacta'); document.body.classList.toggle('compacta',S.vista.densidad==='compacta');
+  aplicarCongelado();
   const bm=$('#b-mas'); if(bm) bm.onclick=()=>{ S.limite+=500; render(); };
 
   $('#conteo').textContent=`Mostrando ${Math.min(rs.length,S.limite)} de ${rs.length} filtrados · ${S.rows.length} en total`;
@@ -420,6 +450,48 @@ function celda(r,c){
   const t=mostrar(r,c);
   return `<td class="${c.tipo==='texto_largo'?'largo':''}"><div class="txt" data-id="${r.id}" data-c="${esc(c.clave)}" title="${esc(t)}">${esc(t)}</div></td>`;
 }
+
+/* ============ VISTA PERSONAL ============ */
+function aplicarCongelado(){
+  const st=$('#estilo-frz'); const cols=visibles(); const n=cols.filter(c=>S.vista.congeladas.includes(c.clave)).length;
+  if(!n){ st.textContent=''; return; }
+  const ths=$('#thead').querySelectorAll('th'); let left=ths[0].getBoundingClientRect().width, css='';
+  for(let i=1;i<=n && i<ths.length;i++){
+    css+=`#tabla thead th:nth-child(${i+1}){position:sticky;left:${left}px;z-index:8}#tabla tbody td:nth-child(${i+1}){position:sticky;left:${left}px;z-index:4;background:inherit}`;
+    left+=ths[i].getBoundingClientRect().width; }
+  css+=`#tabla thead th:nth-child(${n+1}),#tabla tbody td:nth-child(${n+1}){box-shadow:inset -2px 0 0 var(--magenta)}`;
+  st.textContent=css;
+}
+let tVista=null;
+function guardarVista(){ clearTimeout(tVista); tVista=setTimeout(async()=>{
+  const { data:{ session } } = await sb.auth.getSession(); if(!session) return;
+  const { error } = await sb.from('preferencias_vista').upsert({ user_id:session.user.id, datos:S.vista, updated_at:new Date().toISOString() });
+  if(error) toast('No se pudo guardar tu vista: '+errMsg(error),'error'); },500); }
+function alternarCongelada(k){ const a=S.vista.congeladas; const i=a.indexOf(k);
+  if(i>=0) a.splice(i,1); else { a.push(k); S.vista.visibles[k]=true; }
+  guardarVista(); render(); }
+$('#b-vista').onclick=e=>{ e.stopPropagation(); abrirVista(e.currentTarget); };
+function abrirVista(ancla){
+  cerrarPop(); const p=document.createElement('div'); p.className='pop vista';
+  const pintar=()=>{ const v=S.vista;
+    p.innerHTML=`<h4>Mi vista</h4>
+      <div class="seg"><button data-d="normal" class="${v.densidad==='normal'?'on':''}">Normal</button><button data-d="compacta" class="${v.densidad==='compacta'?'on':''}">Compacta</button></div>
+      <div class="vcol cab"><span>Columna</span><span style="text-align:center">Mostrar</span><span style="text-align:center">Congelar</span></div>
+      <div class="vals" style="max-height:300px">${S.cols.map(c=>{ const vis=v.visibles[c.clave] ?? c.visible;
+        return `<div class="vcol"><span>${esc(c.etiqueta)}</span><label><input type="checkbox" data-vis="${esc(c.clave)}" ${vis?'checked':''} aria-label="Mostrar ${esc(c.etiqueta)}"></label><label><input type="checkbox" data-frz="${esc(c.clave)}" ${v.congeladas.includes(c.clave)?'checked':''} aria-label="Congelar ${esc(c.etiqueta)}"></label></div>`; }).join('')}</div>
+      <div class="pie-pop"><button class="btn chico" id="v-todas">Mostrar todas</button><button class="btn chico" id="v-reset">Restablecer vista</button></div>
+      <p style="font-size:11px;color:#888;margin:8px 0 0">Tu vista es personal: no cambia la de tus compañeros. Las columnas congeladas quedan fijas a la izquierda al desplazarte.</p>`;
+    p.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{ v.densidad=b.dataset.d; guardarVista(); render(); pintar(); });
+    p.querySelectorAll('[data-vis]').forEach(cb=>cb.onchange=()=>{ const k=cb.dataset.vis; v.visibles[k]=cb.checked;
+      if(!cb.checked){ v.congeladas=v.congeladas.filter(x=>x!==k); } guardarVista(); render(); pintar(); });
+    p.querySelectorAll('[data-frz]').forEach(cb=>cb.onchange=()=>{ alternarCongelada(cb.dataset.frz); pintar(); });
+    p.querySelector('#v-todas').onclick=()=>{ S.cols.forEach(c=>v.visibles[c.clave]=true); guardarVista(); render(); pintar(); };
+    p.querySelector('#v-reset').onclick=()=>{ S.vista={densidad:'normal',visibles:{},congeladas:[]}; guardarVista(); render(); pintar(); };
+  };
+  pintar(); document.body.appendChild(p); popAbierto=p;
+  const rc=ancla.getBoundingClientRect(); p.style.top=(rc.bottom+4)+'px'; p.style.left=Math.max(8,Math.min(rc.left, innerWidth-350))+'px';
+}
+if(document.fonts) document.fonts.ready.then(()=>{ if(S.perfil) aplicarCongelado(); });
 
 /* ============ EDICIÓN ============ */
 function parche(r,c,v){ v = (v===''||v==null)?null:v;
@@ -502,7 +574,7 @@ $('#b-limpiar').onclick=()=>{ S.filtros={}; S.kpi=null; S.q=''; $('#buscar').val
 
 let popAbierto=null;
 function cerrarPop(){ if(popAbierto){ popAbierto.remove(); popAbierto=null; } }
-document.addEventListener('click', e=>{ if(popAbierto && !popAbierto.contains(e.target)) cerrarPop(); if(!e.target.closest('.menu')) $('#menu-lista').classList.add('oculto'); });
+document.addEventListener('click', e=>{ if(popAbierto && !popAbierto.contains(e.target) && document.body.contains(e.target)) cerrarPop(); if(!e.target.closest('.menu')) $('#menu-lista').classList.add('oculto'); });
 function abrirFiltro(k, ancla){
   cerrarPop(); const c=colDe(k); const f=S.filtros[k]||{};
   // valores distintos considerando los demás filtros
@@ -512,7 +584,9 @@ function abrirFiltro(k, ancla){
   if(f.vals) f.vals.forEach(v=>{ if(!cuenta.has(v)) cuenta.set(v,0); });
   const vals=[...cuenta.keys()].sort((a,b)=>a===VACIO?-1:b===VACIO?1:cmp(a,b));
   const p=document.createElement('div'); p.className='pop';
+  const frz=S.vista.congeladas.includes(k);
   p.innerHTML=`<h4>${esc(c.etiqueta)}</h4>
+    <div class="acc-pop"><button class="btn chico" id="p-frz">${frz?'Descongelar':'📌 Congelar'}</button><button class="btn chico" id="p-ocultar">Ocultar columna</button></div>
     <div class="orden"><button class="btn chico" data-o="asc">Orden A→Z</button><button class="btn chico" data-o="desc">Orden Z→A</button></div>
     <input type="text" id="p-txt" placeholder="Contiene…" value="${esc(f.texto||'')}">
     <div class="vals"><label><input type="checkbox" id="p-todos"> <b>(Seleccionar todo)</b></label>
@@ -527,6 +601,8 @@ function abrirFiltro(k, ancla){
   cbs.forEach(cb=>cb.onchange=sync);
   p.querySelector('#p-txt').oninput=e=>{ const t=norm(e.target.value); cbs.forEach(cb=>cb.parentElement.style.display=norm(cb.value).includes(t)?'':'none'); sync(); };
   p.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>{ S.orden={clave:k,dir:b.dataset.o}; cerrarPop(); render(); });
+  p.querySelector('#p-frz').onclick=()=>{ alternarCongelada(k); cerrarPop(); };
+  p.querySelector('#p-ocultar').onclick=()=>{ S.vista.visibles[k]=false; cerrarPop(); guardarVista(); render(); toast('Columna oculta. Puedes volver a mostrarla en "☰ Vista".'); };
   p.querySelector('#p-limpiar').onclick=()=>{ delete S.filtros[k]; cerrarPop(); render(); };
   p.querySelector('#p-ok').onclick=()=>{ const txt=p.querySelector('#p-txt').value.trim(); const marcados=new Set(cbs.filter(cb=>cb.checked).map(cb=>cb.value));
     const nf={}; if(marcados.size<cbs.length) nf.vals=marcados; if(txt && !nf.vals) nf.texto=txt;
@@ -620,7 +696,7 @@ function abrirConfig(tab, colSel){
 function pintarCols(v){
   const box=v.querySelector('#cfg');
   box.innerHTML=`<p style="font-size:12px">Cambia el nombre, tipo, visibilidad, ancho y orden. Los cambios se aplican para todo el equipo.</p>
-   <div class="cfg-fila cab"><span></span><span>Nombre visible</span><span>Tipo</span><span>Visible</span><span>Ancho</span><span>Orden</span></div>
+   <div class="cfg-fila cab"><span></span><span>Nombre visible</span><span>Tipo</span><span>Visible (por defecto)</span><span>Ancho</span><span>Orden</span></div>
    ${S.cols.map((c,i)=>`<div class="cfg-fila" data-k="${esc(c.clave)}">
      <span>${c.sistema?'':'<button class="btn chico peligro" data-borrar title="Eliminar columna">×</button>'}</span>
      <input type="text" value="${esc(c.etiqueta)}" data-e="etiqueta">
