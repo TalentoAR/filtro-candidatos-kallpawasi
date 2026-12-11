@@ -86,6 +86,77 @@ header.top .btn.primario{background:var(--magenta);border-color:var(--magenta);c
 .chip{background:var(--morado);color:#fff;border-radius:999px;padding:3px 10px;font-size:11px;display:flex;gap:6px;align-items:center}
 .chip button{background:none;border:none;color:#fff;padding:0;font-size:13px;line-height:1}
 
+.vista{display:flex;flex-direction:column;flex:1;min-height:0}
+#vista-prog{overflow:auto;display:block}
+/* ===== Programación de entrevistas ===== */
+.pg{max-width:1500px;margin:0 auto;padding:18px 18px 40px;display:flex;flex-direction:column;gap:14px}
+.pg-top{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap}
+.pg-h{margin:0;font-family:Museo,sans-serif;font-weight:900;font-size:26px;color:var(--morado)}
+.pg-h2{margin:0;font-family:Museo,sans-serif;font-weight:700;font-size:19px;color:var(--morado)}
+.pg-sub{margin:4px 0 0;font-weight:300;font-size:14px}
+.pg-semana{display:flex;align-items:center;gap:6px;background:#fff;border-radius:8px;padding:5px 8px;font-family:Museo,sans-serif;font-weight:700;color:var(--morado);font-size:15px}
+.pg-semana button:not(.btn){border:none;background:none;color:var(--morado);font-size:20px;width:34px;height:34px;border-radius:6px}
+.pg-semana button:not(.btn):hover{background:var(--suave)}
+.pg-leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;align-items:center}
+.pg-leyenda span{display:flex;align-items:center;gap:6px}
+.lg{width:16px;height:16px;border-radius:4px;display:inline-block}
+.lg.libre{background:#fff;border:1px dashed #B9AAAD}.lg.alm{background:repeating-linear-gradient(135deg,#FBE4E2 0 4px,#F5CFCB 4px 8px)}
+.lg.no{background:#DCD4D3}.lg.pas{background:#fff;border:2px solid var(--naranja)}.lg.asig{background:var(--morado)}
+.pg-aviso{background:#fff3cd;border:1px solid #e6c766;border-radius:8px;padding:8px 12px;display:flex;gap:10px;align-items:center}
+.pg-cuerpo{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.pg-lista{flex:1 1 270px;max-width:320px;background:#fff;border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:9px;position:sticky;top:0;max-height:calc(100vh - 140px)}
+.pg-lista-cab{display:flex;justify-content:space-between;align-items:baseline}
+.pg-lista-cab h3{margin:0;font-family:Museo,sans-serif;font-weight:700;font-size:15px;color:var(--morado)}
+.pg-lista-cab b{font-family:Museo,sans-serif;font-weight:900;color:var(--magenta);font-size:20px}
+.pg-chips{display:flex;gap:5px;flex-wrap:wrap}
+.pg-chips button{border:none;background:#F3ECEF;color:var(--morado);border-radius:999px;padding:3px 9px;font-size:11px;font-weight:600}
+.pg-chips button.on{background:var(--morado);color:#fff}
+.pg-cands{overflow:auto;display:flex;flex-direction:column;gap:6px;min-height:60px}
+.pg-cand{display:flex;gap:9px;align-items:center;border:1px solid #E5DCDB;border-radius:8px;padding:8px 9px;cursor:grab;background:#fff}
+.pg-cand:hover{border-color:var(--lila)}.pg-cand.sel{border:2px solid var(--magenta);background:#fbeef4}
+.pg-cand div{min-width:0}.pg-cand b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-cand small{display:block;font-size:11px;color:#6E6466}
+.pg-vacio{color:#888;font-size:12px;padding:10px;text-align:center}
+.pg-tablero{flex:999 1 760px;min-width:0;background:#fff;border-radius:12px;padding:12px;overflow-x:auto}
+.pg-grid{display:grid;grid-template-columns:70px repeat(7,minmax(112px,1fr));gap:4px;min-width:860px}
+.pg-dia{display:flex;flex-direction:column;gap:3px;padding:4px 4px 8px;border-bottom:2px solid var(--morado)}
+.pg-dia.hoy{border-bottom-color:var(--magenta);background:#fbeef4;border-radius:6px 6px 0 0}
+.pg-dia b{font-family:Museo,sans-serif;font-weight:700;font-size:14px;color:var(--morado)}
+.pg-dia span{font-size:11px;color:#6E6466}.pg-dia em{font-style:normal;font-size:10px;color:#A0412F;font-weight:600;line-height:1.25}
+.pg-ing{display:flex;gap:5px;align-items:center;font-size:11px}
+.pg-hora{font-size:11px;font-weight:600;color:#6E6466;text-align:right;padding:9px 6px 0 0}
+.pg-c{min-height:42px;border-radius:6px;box-sizing:border-box;font-size:10px;padding:4px 6px;position:relative}
+.pg-c.libre{border:1px dashed #CFC3C4;cursor:pointer}.pg-c.libre:hover{background:#faf6f6}
+.pg-c.libre.pas{border:2px solid var(--naranja)}.pg-c.libre.pas span{color:#A0412F;font-weight:600}
+.pg-c.destino{background:#fbeef4}
+.pg-c.alm{background:repeating-linear-gradient(135deg,#FBE4E2 0 6px,#F5CFCB 6px 12px);color:#A3241A;font-weight:600}
+.pg-c.no{background:#DCD4D3;color:#6E6466}.pg-c.pasado{background:#F1EDEC}
+.pg-c.ocupado{background:var(--morado);padding:3px;display:flex;flex-direction:column;gap:2px}
+.pg-c.sobre{outline:3px solid var(--magenta);outline-offset:-1px}
+.arrastrando .pg-c.libre{background:#fbeef4}
+.pg-asig{color:#EBE6E5;cursor:grab;padding:2px 4px;border-radius:4px;display:grid;grid-template-columns:auto 1fr;column-gap:4px;align-items:center}
+.pg-asig:hover{background:rgba(255,255,255,.12)}
+.pg-asig span{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-asig small{grid-column:2;font-size:10px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pg-c.doble .pg-asig+.pg-asig{border-top:1px solid rgba(235,230,229,.35)}
+.pg-mas{position:absolute;right:3px;bottom:3px;border:1px solid rgba(235,230,229,.6);background:var(--magenta);color:#fff;border-radius:4px;font-size:10px;font-weight:700;padding:1px 4px}
+.pg-nota{margin:10px 0 0;font-size:11px;color:#6E6466}
+.pg-c.ocupado:not(.doble) .pg-asig{padding-right:28px}
+.pg-agenda{display:flex;flex-direction:column;gap:10px}
+.pg-agenda-cab{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.pg-tabla{border-collapse:separate;border-spacing:0;width:100%;background:#fff;border-radius:10px;overflow:hidden}
+.pg-tabla th{background:var(--morado);color:#EBE6E5;font-family:Museo,sans-serif;font-weight:700;font-size:12px;text-align:left;padding:9px 10px;position:static}
+.pg-tabla td{padding:7px 10px;border-bottom:1px solid #EEE7E6;font-size:13px}
+.pg-tabla select{padding:4px 6px;font-size:12px}
+.pg-tabla select.ok{background:#e3f1e8;color:#2e7d4f;font-weight:600}.pg-tabla select.mal{background:#fbe4e2;color:#C51C08;font-weight:600}
+.pg-tabla select.falta{outline:2px solid var(--warn)}
+.pg-link{background:none;border:none;padding:0;color:var(--gris);font-weight:600;text-align:left;text-decoration:underline dotted}
+.pg-lib{background:none;border:none;color:var(--rojo);font-size:14px}
+.pg-2{background:var(--magenta);color:#fff;border-radius:4px;padding:0 4px;font-size:10px;font-weight:700}
+.pestanas{display:flex;gap:2px;margin-left:18px;align-self:stretch;align-items:flex-end}
+.pestanas button{background:none;border:none;border-bottom:3px solid transparent;color:#CDBFCA;font-family:Museo,sans-serif;font-weight:700;font-size:14px;padding:10px 12px}
+.pestanas button.on{color:#fff;border-color:var(--magenta)}
+.pestanas button:hover{color:#fff}
 .tabla-wrap{flex:1;overflow:auto;margin:0 18px 0;background:#fff;border-radius:10px 10px 0 0;border:1px solid var(--linea)}
 table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
 thead th{position:sticky;top:0;background:var(--morado);color:#fff;font-family:Museo,sans-serif;font-weight:700;font-size:12px;text-align:left;padding:0;z-index:5;border-right:1px solid rgba(255,255,255,.15)}
@@ -226,9 +297,13 @@ thead th .pin{font-size:10px;opacity:.9}
         <h1>Misión Campaña Kallpawasi</h1>
         <div class="sub">Selección · Planta Kallpawasi · <span id="rt-estado">conectando…</span></div>
       </div>
+      <nav class="pestanas" aria-label="Secciones">
+        <button data-tab="cand" class="on">Candidatos</button>
+        <button data-tab="prog">Programación de entrevistas</button>
+      </nav>
       <div class="esp"></div>
-      <button class="btn primario" id="b-nuevo">+ Agregar candidato</button>
-      <button class="btn" id="b-excel">⬇ Exportar Excel</button>
+      <button class="btn primario solo-cand" id="b-nuevo">+ Agregar candidato</button>
+      <button class="btn solo-cand" id="b-excel">⬇ Exportar Excel</button>
       <button class="btn" id="b-config">⚙ Configurar</button>
       <div class="menu">
         <button class="btn" id="b-menu"><span class="usuario" id="u-nombre"></span> ▾</button>
@@ -245,6 +320,7 @@ thead th .pin{font-size:10px;opacity:.9}
     <div class="textura"><span></span><span></span><span></span><span></span></div>
   </header>
 
+  <div class="vista" id="vista-cand">
   <div class="kpis" id="kpis"></div>
 
   <div class="barra">
@@ -271,6 +347,8 @@ thead th .pin{font-size:10px;opacity:.9}
     <span class="selbar oculto" id="sel-info"><span id="sel-txt"></span><button class="btn chico" id="b-copiar" title="Ctrl+C">Copiar</button><button class="btn chico" id="b-copiar-lista" title="Sin vacíos ni repetidos, separados por punto y coma (útil para correos)">Copiar como lista ( ; )</button><button class="btn chico" id="b-sel-x" aria-label="Quitar selección">×</button></span>
     <span id="ayuda">Clic en un encabezado selecciona la columna · Arrastra sobre celdas para seleccionar · Ctrl+C copia · Doble clic edita</span>
   </div>
+  </div>
+  <div class="vista oculto" id="vista-prog"></div>
 </section>
 
 <div id="toasts"></div>
@@ -285,6 +363,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSe
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VACIO = '(Vacío)';
+const SOLO_LECTURA = ['entrevista_cliente'];
 const S = { perfil:null, perfiles:[], cols:[], opts:{}, rows:[], filtros:{}, orden:null, q:'', sel:new Set(), kpi:null, limite:500, canal:null,
   vista:{ densidad:'normal', visibles:{}, congeladas:[] } };
 
@@ -339,7 +418,7 @@ async function iniciar(){
   S.perfil=perf; $('#u-nombre').textContent=perf.nombre;
   $('#login').classList.add('oculto'); $('#app').classList.remove('oculto');
   try { const { data:pv } = await sb.from('preferencias_vista').select('datos').maybeSingle();
-    if(pv&&pv.datos) S.vista={ densidad:pv.datos.densidad||'normal', visibles:pv.datos.visibles||{}, congeladas:pv.datos.congeladas||[] }; } catch(e){}
+    if(pv&&pv.datos) S.vista={ densidad:pv.datos.densidad||'normal', visibles:pv.datos.visibles||{}, congeladas:pv.datos.congeladas||[], pestana:pv.datos.pestana||'cand' }; } catch(e){}
   try { await cargarConfig(); await cargarFilas(); } catch(e){ toast('Error al cargar: '+errMsg(e),'error'); }
   render(); suscribir();
 }
@@ -368,7 +447,7 @@ function visibles(){ const v=S.vista; const vis=S.cols.filter(c=>v.visibles[c.cl
   const fz=vis.filter(c=>v.congeladas.includes(c.clave)); return [...fz, ...vis.filter(c=>!v.congeladas.includes(c.clave))]; }
 const colDe=k=>S.cols.find(c=>c.clave===k);
 function val(r,c){ const v = c.sistema ? r[c.clave] : (r.extra||{})[c.clave]; return v ?? ''; }
-function mostrar(r,c){ let v=val(r,c); if(v && c.tipo==='fecha'){ const d=new Date(v); if(!isNaN(d)) v=d.toLocaleString('es-PE',{dateStyle:'short',timeStyle:c.clave==='fecha_postulacion'?'short':undefined}); } return String(v); }
+function mostrar(r,c){ let v=val(r,c); if(v && c.tipo==='fecha'){ const d=new Date(v); if(!isNaN(d)) v=d.toLocaleString('es-PE',{dateStyle:'short',timeStyle:(c.clave==='fecha_postulacion'||c.clave==='entrevista_cliente')?'short':undefined}); } return String(v); }
 function claveFiltro(r,c){ const v=mostrar(r,c).trim(); return v===''?VACIO:v; }
 const cmp = (a,b) => { if(a===''&&b!=='') return 1; if(b===''&&a!=='') return -1; return String(a).localeCompare(String(b),'es',{numeric:true,sensitivity:'base'}); };
 const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -427,6 +506,7 @@ function render(){
   S.flash=null;
   $('#tabla').classList.toggle('compacta',S.vista.densidad==='compacta'); document.body.classList.toggle('compacta',S.vista.densidad==='compacta');
   aplicarCongelado(); pintarSel();
+  if(window.progAlRenderizar) window.progAlRenderizar();
   const bm=$('#b-mas'); if(bm) bm.onclick=()=>{ S.limite+=500; render(); };
 
   $('#conteo').textContent=`Mostrando ${Math.min(rs.length,S.limite)} de ${rs.length} filtrados · ${S.rows.length} en total`;
@@ -604,6 +684,7 @@ $('#tbody').addEventListener('change', async e=>{
 });
 $('#tbody').addEventListener('dblclick', e=>{
   const d=e.target.closest('.txt'); if(!d) return;
+  if(SOLO_LECTURA.includes(d.dataset.c)){ toast('Este dato se llena desde la pestaña Programación de entrevistas.'); return; }
   const id=+d.dataset.id, c=colDe(d.dataset.c), r=S.rows.find(x=>x.id===id); const td=d.parentElement;
   const largo=c.tipo==='texto_largo'; const orig=String(val(r,c));
   const inp=document.createElement(largo?'textarea':'input'); inp.className='edit';
@@ -704,6 +785,7 @@ function modal(titulo, html, botones=[], clase=''){
 }
 function campoHTML(c, v){
   const id='f_'+c.clave, l=`<label for="${id}">${esc(c.etiqueta)}</label>`;
+  if(SOLO_LECTURA.includes(c.clave)) return `<div class="campo">${l}<input id="${id}" type="text" readonly value="${esc(v?new Date(v).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'}):'Sin programar')}" style="background:var(--suave)"></div>`;
   if(c.tipo==='lista'){ const ops=(S.opts[c.clave]||[]).map(o=>o.valor); const fuera=v&&!ops.includes(v);
     return `<div class="campo">${l}<select id="${id}" data-c="${esc(c.clave)}"><option value="">—</option>${fuera?`<option selected>${esc(v)}</option>`:''}${ops.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`; }
   if(c.tipo==='texto_largo') return `<div class="campo full">${l}<textarea id="${id}" data-c="${esc(c.clave)}" rows="3">${esc(v)}</textarea></div>`;
@@ -733,7 +815,7 @@ function duplicado(ch, exceptoId){
 }
 
 $('#b-nuevo').onclick=()=>{
-  const html='<div class="grid2">'+S.cols.filter(c=>!['fecha_postulacion','origen'].includes(c.clave)).map(c=>campoHTML(c,'')).join('')+'</div><div class="msg error" id="n-msg"></div>';
+  const html='<div class="grid2">'+S.cols.filter(c=>!['fecha_postulacion','origen',...SOLO_LECTURA].includes(c.clave)).map(c=>campoHTML(c,'')).join('')+'</div><div class="msg error" id="n-msg"></div>';
   modal('Agregar candidato', html, [['Cancelar','',()=>true],['Guardar candidato','primario',async v=>{
     try{ const ch=leerForm(v,null); validarAlta(ch); const d=duplicado(ch);
       if(d && !confirm(`Ya existe un candidato parecido (${[d.nombre,d.apellido_paterno].filter(Boolean).join(' ')}, DNI ${d.dni||'-'}, cel. ${d.celular||'-'}). ¿Guardar de todos modos?`)) return false;
@@ -928,5 +1010,6 @@ document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(popAbie
 sb.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_OUT') verLogin(false); });
 iniciar();
 </script>
+<script src="programacion.js"></script>
 </body>
 </html>
