@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Filtro de candidatos · Planta Kallpawasi</title>
+<title>Misión Campaña Kallpawasi</title>
 <link rel="preload" href="fonts/Museo700.woff2" as="font" type="font/woff2" crossorigin>
 <style>
 @font-face{font-family:Museo;src:url(fonts/Museo300.woff2) format('woff2');font-weight:300}
@@ -191,8 +191,8 @@ thead th .pin{font-size:10px;opacity:.9}
     <div class="textura"><span></span><span></span><span></span><span></span></div>
     <div class="cuerpo">
       <div id="form-login">
-        <h1>Filtro de candidatos</h1>
-        <p class="sub">Planta Kallpawasi · Selección</p>
+        <h1>Misión Campaña Kallpawasi</h1>
+        <p class="sub">Selección · Planta Kallpawasi</p>
         <form id="f-login">
           <div class="campo"><label for="l-email">Correo</label><input id="l-email" type="email" autocomplete="username" required></div>
           <div class="campo"><label for="l-pass">Contraseña</label><input id="l-pass" type="password" autocomplete="current-password" required></div>
@@ -223,17 +223,19 @@ thead th .pin{font-size:10px;opacity:.9}
   <header class="top">
     <div class="fila">
       <div>
-        <h1>Filtro de candidatos</h1>
-        <div class="sub">Planta Kallpawasi · Selección · <span id="rt-estado">conectando…</span></div>
+        <h1>Misión Campaña Kallpawasi</h1>
+        <div class="sub">Selección · Planta Kallpawasi · <span id="rt-estado">conectando…</span></div>
       </div>
       <div class="esp"></div>
       <button class="btn primario" id="b-nuevo">+ Agregar candidato</button>
+      <button class="btn" id="b-excel">⬇ Exportar Excel</button>
       <button class="btn" id="b-config">⚙ Configurar</button>
       <div class="menu">
         <button class="btn" id="b-menu"><span class="usuario" id="u-nombre"></span> ▾</button>
         <div class="lista oculto" id="menu-lista">
           <button id="m-equipo">👥 Accesos del equipo</button>
           <button id="m-sync">🔄 Sincronización Google Sheets</button>
+          <button id="m-excel">⬇ Exportar a Excel (.xlsx)</button>
           <button id="m-export">⬇ Exportar vista a CSV</button>
           <button id="m-pass">🔑 Cambiar mi contraseña</button>
           <button id="m-salir">↩ Cerrar sesión</button>
@@ -865,11 +867,60 @@ $('#m-sync').onclick=async()=>{ $('#menu-lista').classList.add('oculto');
     ${filas?`<div style="overflow:auto"><table style="width:100%;font-size:12px"><thead><tr><th style="position:static;padding:6px">Fecha</th><th style="position:static;padding:6px">Recibidos</th><th style="position:static;padding:6px">Nuevos</th><th style="position:static;padding:6px">Duplicados</th><th style="position:static;padding:6px">Excluidos Funnel</th><th style="position:static;padding:6px">Sin datos</th></tr></thead><tbody>${filas}</tbody></table></div>`:'<p><b>Aún no hay sincronizaciones registradas.</b> Instala el script en el Google Sheets para empezar.</p>'}`, [], 'ancho');
 };
 
+/* ============ EXPORTAR A EXCEL ============ */
+let xlsxLib=null;
+function cargarXLSX(){ if(window.XLSX) return Promise.resolve(window.XLSX); if(xlsxLib) return xlsxLib;
+  xlsxLib=new Promise((ok,mal)=>{ const sc=document.createElement('script'); sc.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    sc.onload=()=>ok(window.XLSX); sc.onerror=()=>{ xlsxLib=null; mal(new Error('No se pudo cargar el generador de Excel. Revisa tu conexión.')); }; document.head.appendChild(sc); });
+  return xlsxLib; }
+function abrirExportar(){
+  $('#menu-lista').classList.add('oculto');
+  const nFil=filtradas().length, hayFiltro = nFil!==S.rows.length;
+  const v=modal('Exportar a Excel', `
+    <div class="campo"><label>¿Qué candidatos?</label>
+      <label style="display:flex;gap:8px;font-weight:400;margin:6px 0"><input type="radio" name="x-alc" value="todo" ${hayFiltro?'':'checked'}> Toda la base (${S.rows.length})</label>
+      <label style="display:flex;gap:8px;font-weight:400;margin:6px 0"><input type="radio" name="x-alc" value="vista" ${hayFiltro?'checked':''}> Solo lo filtrado ahora (${nFil})</label></div>
+    <div class="campo"><label>¿Qué columnas?</label>
+      <label style="display:flex;gap:8px;font-weight:400;margin:6px 0"><input type="radio" name="x-col" value="todas" checked> Todas las columnas, incluidas las ocultas</label>
+      <label style="display:flex;gap:8px;font-weight:400;margin:6px 0"><input type="radio" name="x-col" value="vista"> Solo las que veo, en el orden de mi vista</label></div>
+    <label style="display:flex;gap:8px;margin-top:6px"><input type="checkbox" id="x-meta" checked> Incluir ID, última modificación y quién modificó</label>
+    <div class="msg error" id="x-msg"></div>`,
+    [['Cancelar','',()=>true],['Descargar Excel','primario',async m=>{
+      try{ const alc=m.querySelector('[name=x-alc]:checked').value, cs=m.querySelector('[name=x-col]:checked').value, meta=m.querySelector('#x-meta').checked;
+        await exportarExcel(alc==='todo'?[...S.rows].sort((a,b)=>a.id-b.id):filtradas(), cs==='todas'?S.cols:visibles(), meta); return true;
+      }catch(e){ m.querySelector('#x-msg').textContent=errMsg(e); return false; } }]]);
+}
+async function exportarExcel(rows, cols, meta){
+  const X=await cargarXLSX();
+  const cab=[...(meta?['ID']:[]), ...cols.map(c=>c.etiqueta), ...(meta?['Última modificación','Modificado por']:[])];
+  const celda=(r,c)=>{ const v=val(r,c); if(v===''||v==null) return '';
+    if(c.tipo==='fecha'){ const d=new Date(v); return isNaN(d)?String(v):d; }
+    if(c.tipo==='numero'){ const n=Number(v); return isNaN(n)?String(v):n; }
+    return String(v); };
+  const datos=rows.map(r=>[...(meta?[r.id]:[]), ...cols.map(c=>celda(r,c)), ...(meta?[r.updated_at?new Date(r.updated_at):'', r.updated_by||'']:[])]);
+  const ws=X.utils.aoa_to_sheet([cab,...datos], {cellDates:true, dateNF:'dd/mm/yyyy hh:mm'});
+  const anchos=cab.map((h,i)=>Math.min(50, Math.max(String(h).length+2, ...datos.slice(0,300).map(f=>String(f[i] instanceof Date?'00/00/0000 00:00':f[i]??'').length+1))));
+  ws['!cols']=anchos.map(w=>({wch:w}));
+  ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:datos.length,c:cab.length-1}})};
+  const wb=X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Candidatos');
+  const resumen=[['Misión Campaña Kallpawasi'],['Exportado',new Date()],['Exportado por',S.perfil?.nombre||''],['Candidatos',rows.length],[],['Reclutador','Candidatos']];
+  const porRec={}; rows.forEach(r=>{ const k=r.reclutador||'Sin reclutador'; porRec[k]=(porRec[k]||0)+1; });
+  Object.entries(porRec).sort((a,b)=>b[1]-a[1]).forEach(e=>resumen.push(e));
+  resumen.push([],['Evaluación GH','Candidatos']); const porEv={}; rows.forEach(r=>{ const k=r.evaluacion_gh||'Sin evaluar'; porEv[k]=(porEv[k]||0)+1; });
+  Object.entries(porEv).sort((a,b)=>b[1]-a[1]).forEach(e=>resumen.push(e));
+  const wr=X.utils.aoa_to_sheet(resumen,{cellDates:true, dateNF:'dd/mm/yyyy hh:mm'}); wr['!cols']=[{wch:26},{wch:20}];
+  X.utils.book_append_sheet(wb, wr, 'Resumen');
+  X.writeFile(wb, 'Mision_Campana_Kallpawasi_'+new Date().toISOString().slice(0,10)+'.xlsx', {compression:true});
+  toast(rows.length+' candidatos exportados a Excel','ok');
+}
+$('#b-excel').onclick=abrirExportar;
+$('#m-excel').onclick=abrirExportar;
+
 $('#m-export').onclick=()=>{ $('#menu-lista').classList.add('oculto'); const cols=visibles(), rs=filtradas();
   const q=s=>'"'+String(s??'').replace(/"/g,'""')+'"';
   const csv=[cols.map(c=>q(c.etiqueta)).join(','), ...rs.map(r=>cols.map(c=>q(mostrar(r,c))).join(','))].join('\r\n');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'}));
-  a.download='candidatos_kallpawasi_'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); toast(rs.length+' candidatos exportados','ok'); };
+  a.download='mision_campana_kallpawasi_'+new Date().toISOString().slice(0,10)+'.csv'; a.click(); toast(rs.length+' candidatos exportados','ok'); };
 
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape') return; if(popAbierto){ cerrarPop(); return; }
   const vs=document.querySelectorAll('.velo'); if(vs.length){ vs[vs.length-1].remove(); return; }

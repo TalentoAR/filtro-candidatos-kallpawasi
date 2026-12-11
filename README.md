@@ -1,4 +1,4 @@
-# Filtro de candidatos · Planta Kallpawasi
+# Misión Campaña Kallpawasi
 
 Aplicación web (HTML estático) para que el equipo de Selección de Acurio Restaurantes filtre, asigne y evalúe candidatos de forma colaborativa. Los datos viven en una base relacional de **Supabase** (proyecto `seleccion-kallpawasi`) y la app se despliega como sitio estático en **Render**.
 
@@ -10,7 +10,7 @@ Aplicación web (HTML estático) para que el equipo de Selección de Acurio Rest
 - Asignación masiva de reclutador y reparto equitativo.
 - Configuración de columnas (nombre, tipo, visibilidad, ancho, orden, columnas nuevas) y de desplegables (agregar, renombrar, ordenar, eliminar opciones).
 - Cambios en vivo entre usuarios (Supabase Realtime).
-- Exportación de la vista filtrada a CSV.
+- Exportación a Excel (.xlsx): toda la base o solo lo filtrado, con hoja de resumen. También exporta la vista a CSV.
 - Ingesta automática de nuevos postulantes desde Google Sheets (ver `google-apps-script/Code.gs`).
 
 ## Base de datos (Supabase)
