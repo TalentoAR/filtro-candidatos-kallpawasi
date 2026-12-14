@@ -107,7 +107,8 @@ window.progAlRenderizar = () => {
 /* ===================== Render ===================== */
 function aptosPendientes(){
   const prog = new Set(P.entrevistas.map(e=>e.candidato_id));
-  return S.rows.filter(r=>r.evaluacion_gh==='Apto' && !prog.has(r.id));
+  // ya evaluados por el cliente (en la app o en el Funnel) no vuelven a la lista
+  return S.rows.filter(r=>r.evaluacion_gh==='Apto' && !r.aptitud_cliente && !/^(CONTRATADO|NO CONTRATADO)/.test(r.estatus_funnel||'') && !prog.has(r.id));
 }
 function renderProg(){
   const cont=$('#vista-prog'); const scroll=cont.scrollTop;

@@ -12,6 +12,7 @@ Aplicación web (HTML estático) para que el equipo de Selección de Acurio Rest
 - Cambios en vivo entre usuarios (Supabase Realtime).
 - Exportación a Excel (.xlsx): toda la base o solo lo filtrado, con hoja de resumen. También exporta la vista a CSV.
 - Ingesta automática de nuevos postulantes desde Google Sheets (ver `google-apps-script/Code.gs`).
+- **Importar Funnel** (`funnel.js`, menú del usuario): lee el Excel del Funnel en el navegador, cruza por DNI, correo y celular y actualiza Evaluación GH, Entrevista cliente, Motivo de descarte y Estatus Funnel con el registro más reciente de cada persona. No elimina candidatos. Opcionalmente renueva la lista de exclusión de nuevos postulantes.
 - Pestaña **Programación de entrevistas** (`programacion.js`): tablero semanal lunes–domingo con los candidatos Aptos GH, arrastrar a cupos según la hoja "Horarios Entrevista" (almuerzo, no programar, ingreso, pastelería el miércoles, sábado solo lavador/cocina/empaque), bloqueo del cupo, opción de 2º candidato y agenda con Asistencia, Aptitud cliente y Motivo de descarte que se sincronizan con la tabla principal.
 
 ## Base de datos (Supabase)
@@ -24,6 +25,7 @@ Aplicación web (HTML estático) para que el equipo de Selección de Acurio Rest
 | `perfiles` | Reclutadores habilitados (vinculados a `auth.users`). |
 | `historial` | Auditoría de altas, cambios y eliminaciones. |
 | `funnel_excluidos` | Huellas (hash SHA-256) de DNI/correo/celular con Status Final Contratado o No Contratado en el Funnel 2026. No guarda los datos en claro. |
+| `funnel_importaciones` | Registro de cada importación del Funnel. |
 | `sync_log` | Registro de cada sincronización con Google Sheets. |
 | `entrevistas` | Cupos programados (fecha, hora, orden 1/2) con asistencia, aptitud y motivo. Índices únicos bloquean el cupo y evitan programar dos veces al mismo candidato. |
 | `dias_ingreso` | Días marcados con ingreso (la mañana queda bloqueada). |

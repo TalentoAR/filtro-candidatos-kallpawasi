@@ -310,6 +310,7 @@ thead th .pin{font-size:10px;opacity:.9}
         <div class="lista oculto" id="menu-lista">
           <button id="m-equipo">👥 Accesos del equipo</button>
           <button id="m-sync">🔄 Sincronización Google Sheets</button>
+          <button id="m-funnel">📥 Importar Funnel (actualizar aptitudes)</button>
           <button id="m-excel">⬇ Exportar a Excel (.xlsx)</button>
           <button id="m-export">⬇ Exportar vista a CSV</button>
           <button id="m-pass">🔑 Cambiar mi contraseña</button>
@@ -363,7 +364,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSe
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VACIO = '(Vacío)';
-const SOLO_LECTURA = ['entrevista_cliente'];
+const SOLO_LECTURA = ['entrevista_cliente','estatus_funnel'];
 const faltaMotivo = r => !r.motivo_descarte && (r.evaluacion_gh==='No Apto' || r.aptitud_cliente==='No Apto' || r.asistencia==='No asistió');
 const S = { perfil:null, perfiles:[], cols:[], opts:{}, rows:[], filtros:{}, orden:null, q:'', sel:new Set(), kpi:null, limite:500, canal:null,
   vista:{ densidad:'normal', visibles:{}, congeladas:[] } };
@@ -687,7 +688,7 @@ $('#tbody').addEventListener('change', async e=>{
 });
 $('#tbody').addEventListener('dblclick', e=>{
   const d=e.target.closest('.txt'); if(!d) return;
-  if(SOLO_LECTURA.includes(d.dataset.c)){ toast('Este dato se llena desde la pestaña Programación de entrevistas.'); return; }
+  if(SOLO_LECTURA.includes(d.dataset.c)){ toast(d.dataset.c==='estatus_funnel'?'Este dato viene del Funnel: se actualiza con "Importar Funnel" en el menú.':'Este dato se llena desde la pestaña Programación de entrevistas.'); return; }
   const id=+d.dataset.id, c=colDe(d.dataset.c), r=S.rows.find(x=>x.id===id); const td=d.parentElement;
   const largo=c.tipo==='texto_largo'; const orig=String(val(r,c));
   const inp=document.createElement(largo?'textarea':'input'); inp.className='edit';
@@ -788,7 +789,7 @@ function modal(titulo, html, botones=[], clase=''){
 }
 function campoHTML(c, v){
   const id='f_'+c.clave, l=`<label for="${id}">${esc(c.etiqueta)}</label>`;
-  if(SOLO_LECTURA.includes(c.clave)) return `<div class="campo">${l}<input id="${id}" type="text" readonly value="${esc(v?new Date(v).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'}):'Sin programar')}" style="background:var(--suave)"></div>`;
+  if(SOLO_LECTURA.includes(c.clave)) return `<div class="campo">${l}<input id="${id}" type="text" readonly value="${esc(c.tipo==='fecha' ? (v?new Date(v).toLocaleString('es-PE',{dateStyle:'short',timeStyle:'short'}):'Sin programar') : (v||'—'))}" style="background:var(--suave)"></div>`;
   if(c.tipo==='lista'){ const ops=(S.opts[c.clave]||[]).map(o=>o.valor); const fuera=v&&!ops.includes(v);
     return `<div class="campo">${l}<select id="${id}" data-c="${esc(c.clave)}"><option value="">—</option>${fuera?`<option selected>${esc(v)}</option>`:''}${ops.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`; }
   if(c.tipo==='texto_largo') return `<div class="campo full">${l}<textarea id="${id}" data-c="${esc(c.clave)}" rows="3">${esc(v)}</textarea></div>`;
@@ -1014,5 +1015,6 @@ sb.auth.onAuthStateChange((ev)=>{ if(ev==='SIGNED_OUT') verLogin(false); });
 iniciar();
 </script>
 <script src="programacion.js"></script>
+<script src="funnel.js"></script>
 </body>
 </html>
