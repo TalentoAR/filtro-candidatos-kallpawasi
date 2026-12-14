@@ -364,7 +364,7 @@ const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSe
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const VACIO = '(Vacío)';
-const SOLO_LECTURA = ['entrevista_cliente','estatus_funnel'];
+const SOLO_LECTURA = ['entrevista_cliente','estatus_funnel','fecha_postulacion'];
 const faltaMotivo = r => !r.motivo_descarte && (r.evaluacion_gh==='No Apto' || r.aptitud_cliente==='No Apto' || r.asistencia==='No asistió');
 const S = { perfil:null, perfiles:[], cols:[], opts:{}, rows:[], filtros:{}, orden:null, q:'', sel:new Set(), kpi:null, limite:500, canal:null,
   vista:{ densidad:'normal', visibles:{}, congeladas:[] } };
@@ -688,7 +688,7 @@ $('#tbody').addEventListener('change', async e=>{
 });
 $('#tbody').addEventListener('dblclick', e=>{
   const d=e.target.closest('.txt'); if(!d) return;
-  if(SOLO_LECTURA.includes(d.dataset.c)){ toast(d.dataset.c==='estatus_funnel'?'Este dato viene del Funnel: se actualiza con "Importar Funnel" en el menú.':'Este dato se llena desde la pestaña Programación de entrevistas.'); return; }
+  if(SOLO_LECTURA.includes(d.dataset.c)){ toast(d.dataset.c==='fecha_postulacion'?'La fecha de postulación viene de Leads (created_time) y no se edita.':d.dataset.c==='estatus_funnel'?'Este dato viene del Funnel: se actualiza con "Importar Funnel" en el menú.':'Este dato se llena desde la pestaña Programación de entrevistas.'); return; }
   const id=+d.dataset.id, c=colDe(d.dataset.c), r=S.rows.find(x=>x.id===id); const td=d.parentElement;
   const largo=c.tipo==='texto_largo'; const orig=String(val(r,c));
   const inp=document.createElement(largo?'textarea':'input'); inp.className='edit';
