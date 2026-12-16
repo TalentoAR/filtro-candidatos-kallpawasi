@@ -7,6 +7,7 @@ Aplicación web (HTML estático) para que el equipo de Selección de Acurio Rest
 - Tabla con filtro y orden por cada columna (tipo Excel), búsqueda global e indicadores clicables.
 - Edición en línea (desplegables y doble clic en texto), ficha completa por candidato e historial de cambios.
 - Agregar, editar y eliminar candidatos con controles: validación de DNI/celular/correo, alerta de duplicados, confirmación al eliminar, bloqueo de edición simultánea (si otro reclutador cambió el registro, se recarga antes de sobrescribir).
+- Pegado tipo Excel (`pegar.js`): Ctrl+V sobre una selección (un valor llena todas las celdas; un bloque se pega desde la primera celda), Supr para borrar y Ctrl+Z para deshacer. Valida desplegables y respeta columnas de solo lectura.
 - Asignación masiva de reclutador y reparto equitativo.
 - Configuración de columnas (nombre, tipo, visibilidad, ancho, orden, columnas nuevas) y de desplegables (agregar, renombrar, ordenar, eliminar opciones).
 - Cambios en vivo entre usuarios (Supabase Realtime).
