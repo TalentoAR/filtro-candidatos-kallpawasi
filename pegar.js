@@ -133,3 +133,34 @@ document.addEventListener('keydown', async e=>{
   if(n) toast(`Se deshizo el último ${op.etiqueta} (${n} celdas).`,'ok');
   else if(n===false) DESHACER.push(op);
 });
+
+/* ---------- Llenar varias celdas de una columna con el mismo valor ---------- */
+let llenarClave = null;
+window.actualizarLlenar = function(info){
+  const box = $('#sel-llenar');
+  if(!info || info.cols.length!==1 || !vistaCandidatos()){ box.innerHTML=''; llenarClave=null; return; }
+  const c = info.cols[0], n = info.rows.length;
+  if(SOLO_LECTURA.includes(c.clave)){ box.innerHTML='<span style="font-size:12px;color:#888">Columna de solo lectura</span>'; llenarClave=null; return; }
+  const clave = c.clave;
+  if(llenarClave === clave && box.querySelector('[data-llenar]')){ box.querySelector('#llenar-n').textContent = n; return; }
+  llenarClave = clave;
+  let campo;
+  if(c.tipo==='lista') campo = `<select data-llenar aria-label="Valor para llenar"><option value="">(dejar vacío)</option>${(S.opts[c.clave]||[]).map(o=>`<option>${esc(o.valor)}</option>`).join('')}</select>`;
+  else { const tp = c.tipo==='numero'?'number':c.tipo==='fecha'?'date':'text';
+    campo = `<input data-llenar type="${tp}" placeholder="Valor para ${esc(c.etiqueta)}" aria-label="Valor para llenar">`; }
+  box.innerHTML = `<b style="font-size:12px">Llenar ${esc(c.etiqueta)}:</b>${campo}<button class="btn chico primario" id="b-llenar" title="Ctrl+Enter">Llenar <span id="llenar-n">${n}</span> celdas</button>`;
+  const inp = box.querySelector('[data-llenar]');
+  inp.onkeydown = e => { if(e.key==='Enter'){ e.preventDefault(); llenar(); } if(e.key==='Escape'){ inp.blur(); } };
+  box.querySelector('#b-llenar').onclick = llenar;
+};
+async function llenar(){
+  const info = selInfo(); if(!info || info.cols.length!==1) return;
+  const c = info.cols[0], inp = $('#sel-llenar [data-llenar]'); if(!inp) return;
+  const x = convertir(c, inp.value);
+  if(!x.ok){ toast(`"${inp.value}" no es un valor válido para ${c.etiqueta}.`,'error'); return; }
+  const cambios = info.rows.map(r=>({ id:r.id, clave:c.clave, valor:x.v }));
+  const texto = x.v===null ? 'vaciar' : `llenar con "${x.v}"`;
+  if(cambios.length>1 && !confirm(`¿${texto[0].toUpperCase()+texto.slice(1)} ${cambios.length} celda(s) de ${c.etiqueta}? Puedes deshacerlo con Ctrl+Z.`)) return;
+  const n = await aplicarCeldas(cambios, 'llenado');
+  if(n){ inp.value=''; toast(`${n} celda(s) de ${c.etiqueta} actualizadas. Ctrl+Z para deshacer.`,'ok'); }
+}
