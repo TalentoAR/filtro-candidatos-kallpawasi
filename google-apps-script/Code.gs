@@ -11,6 +11,10 @@
  *   2. Pega este archivo completo en Code.gs y guarda.
  *   3. Escribe el token de ingesta en INGEST_TOKEN (te lo entrega quien administra la app).
  *   4. Elige la función "instalar" y pulsa Ejecutar. Acepta los permisos.
+ *
+ * Versión 2 (18/12/2026): ya no depende del número de fila. Cada pestaña se revisa por la
+ * fecha (created_time) del último postulante enviado, así que un dato suelto debajo de la
+ * tabla o un reordenamiento ya no hace que se salten postulantes.
  */
 
 const SUPABASE_URL = 'https://dkllnvokzissuteazlzr.supabase.co';
@@ -27,20 +31,29 @@ function esPestanaObjetivo_(nombre) {
   return PALABRAS_CLAVE.some(function (k) { return n.indexOf(k) >= 0; });
 }
 
-/** Ejecutar una vez: marca "desde ahora", ignora lo existente y programa la sincronización. */
+/** Ejecutar una vez (o después de pegar una versión nueva). Conserva la fecha de inicio original. */
 function instalar() {
   if (INGEST_TOKEN === 'PEGAR_AQUI_EL_TOKEN') throw new Error('Primero pega el token en INGEST_TOKEN.');
   const props = PropertiesService.getScriptProperties();
-  const ahora = new Date();
-  props.setProperty('DESDE', ahora.toISOString());
-  SpreadsheetApp.getActive().getSheets().forEach(function (sh) {
-    if (esPestanaObjetivo_(sh.getName())) props.setProperty('FILA_' + sh.getSheetId(), String(sh.getLastRow()));
-  });
+  if (!props.getProperty('DESDE')) props.setProperty('DESDE', new Date().toISOString());
   ScriptApp.getProjectTriggers().forEach(function (t) {
     if (t.getHandlerFunction() === 'sincronizar') ScriptApp.deleteTrigger(t);
   });
   ScriptApp.newTrigger('sincronizar').timeBased().everyMinutes(MINUTOS).create();
-  Logger.log('Conector instalado. Se tomarán postulantes desde ' + ahora.toLocaleString());
+  Logger.log('Conector activo. Postulantes desde ' + new Date(props.getProperty('DESDE')).toLocaleString());
+  sincronizar();
+}
+
+/** Opcional: vuelve a revisar todas las pestañas desde una fecha (los ya cargados se ignoran solos).
+ *  Ejemplo: recuperarDesde('2026-12-11T11:30:00-05:00') */
+function recuperarDesde(fechaTexto) {
+  const f = new Date(fechaTexto);
+  if (isNaN(f)) throw new Error('Fecha inválida. Usa el formato 2026-12-11T11:30:00-05:00');
+  const props = PropertiesService.getScriptProperties();
+  SpreadsheetApp.getActive().getSheets().forEach(function (sh) {
+    if (esPestanaObjetivo_(sh.getName())) props.setProperty('MARCA_' + sh.getSheetId(), f.toISOString());
+  });
+  sincronizar();
 }
 
 /** Detener la sincronización automática. */
@@ -89,32 +102,41 @@ function sincronizar() {
   if (!lock.tryLock(30000)) return;
   try {
     const props = PropertiesService.getScriptProperties();
-    const desde = new Date(props.getProperty('DESDE') || new Date().toISOString());
+    const desde = props.getProperty('DESDE') || new Date().toISOString();
     const pendientes = [];
-    const avances = {};
+    const marcas = {};
 
     SpreadsheetApp.getActive().getSheets().forEach(function (sh) {
       if (!esPestanaObjetivo_(sh.getName())) return;
-      const clave = 'FILA_' + sh.getSheetId();
       const ultima = sh.getLastRow();
-      const previa = Number(props.getProperty(clave) || 1);
-      if (ultima <= previa) { if (ultima < previa) props.setProperty(clave, String(ultima)); return; }
+      if (ultima < 2) return;
       const ncol = sh.getLastColumn();
       const cab = sh.getRange(1, 1, 1, ncol).getValues()[0];
       const m = mapearColumnas_(cab);
-      const filas = sh.getRange(previa + 1, 1, ultima - previa, ncol).getValues();
+      if (m.fecha < 0) return;                                        // pestaña sin created_time: no es de Leads
+      const clave = 'MARCA_' + sh.getSheetId();
+      const marca = new Date(props.getProperty(clave) || desde);
+      // 1) Se lee solo la columna de fecha para ubicar los postulantes nuevos, estén en la fila que estén
+      const fechas = sh.getRange(2, m.fecha + 1, ultima - 1, 1).getValues();
+      const nuevas = []; var maxF = marca;
+      fechas.forEach(function (r, i) {
+        const f = r[0] instanceof Date ? r[0] : new Date(String(r[0] || ''));
+        if (!isNaN(f) && f > marca) { nuevas.push(i + 2); if (f > maxF) maxF = f; }
+      });
+      if (!nuevas.length) return;
+      // 2) Se leen solo esas filas
+      const ini = nuevas[0], fin = nuevas[nuevas.length - 1];
+      const bloque = sh.getRange(ini, 1, fin - ini + 1, ncol).getValues();
       const get = function (f, i) { return i >= 0 ? String(f[i] === null ? '' : f[i]).trim() : ''; };
-
-      filas.forEach(function (f) {
-        const fechaTxt = get(f, m.fecha);
-        const fecha = fechaTxt ? new Date(fechaTxt) : null;
-        if (fecha && !isNaN(fecha) && fecha < desde) return;            // solo postulantes desde la instalación
+      nuevas.forEach(function (nfila) {
+        const f = bloque[nfila - ini];
         const unido = f.join(' ').toLowerCase();
         if (unido.indexOf('<test lead') >= 0 || unido.indexOf('test@meta.com') >= 0) return; // leads de prueba de Meta
+        const fechaTxt = get(f, m.fecha); const fecha = f[m.fecha] instanceof Date ? f[m.fecha] : new Date(fechaTxt);
         const n = partirNombre_(get(f, m.nombre));
         pendientes.push({
           lead_id: get(f, m.id) || null,
-          fecha: fecha && !isNaN(fecha) ? fecha.toISOString() : null,
+          fecha: !isNaN(fecha) ? fecha.toISOString() : null,
           pestana: sh.getName(),
           dni: get(f, m.dni),
           nombre: n.nombre, apellido_paterno: n.pat, apellido_materno: n.mat,
@@ -129,7 +151,7 @@ function sincronizar() {
           expectativa_salarial: get(f, m.expectativa)
         });
       });
-      avances[clave] = ultima;
+      marcas[clave] = maxF.toISOString();
     });
 
     for (var i = 0; i < pendientes.length; i += 200) {
@@ -141,7 +163,7 @@ function sincronizar() {
       if (res.getResponseCode() >= 300) throw new Error('Supabase respondió ' + res.getResponseCode() + ': ' + res.getContentText());
       Logger.log(res.getContentText());
     }
-    Object.keys(avances).forEach(function (k) { props.setProperty(k, String(avances[k])); });
+    Object.keys(marcas).forEach(function (k) { props.setProperty(k, marcas[k]); });
     if (!pendientes.length) Logger.log('Sin postulantes nuevos.');
   } finally {
     lock.releaseLock();
